@@ -1,20 +1,27 @@
-# 🥜 SANCHALAN 2.0 — Interactive Virtual Tour & Simulation
+# SANCHALAN 2.0 — OS-Wide Virtual Desktop Tour & Simulation
 
-An interactive, zero-dependency web simulation and 7-step guided tour demonstrating how **SANCHALAN** (hands-free browsing powered by head tracking, deterministic voice commands, and Chrome Built-in AI) works.
+<p align="center">
+  <img src="assets/sanchalan-logo.jpg" alt="Sanchalan Logo — Control, Connect, Empower" width="320">
+</p>
 
-## Features Simulated
+An interactive, zero-dependency **Windows OS-Wide & Chrome** virtual tour demonstrating how **SANCHALAN 2.0** brings hands-free facial cursor control, real microphone voice commands, and Chrome Built-in AI across the entire desktop.
 
-1. **Head Tracking & Virtual Webcam (Human.js)** — Smooth One-Euro-style cursor control with live Yaw/Pitch telemetry.
-2. **Calibration Overlays (`Alt+H` / `Alt+M`)** — 5-point head range calibration and 2-step mouth-open threshold calibration.
-3. **Dwell Clicks, Magnetic Snapping & Edge Zones** — 45px magnetic target snapping, adjustable dwell ring (300–1200ms), mouth-open clicks (800ms cooldown), 900ms mouth-hold voice arming, and colored edge auto-scroll / back-forward zones.
-4. **Chrome Built-in AI Previews** — Simulated streaming Gemini Nano summaries for web articles (Summarizer API) and YouTube videos (XHR Caption Interception + Prompt API) with 30-minute caching.
-5. **Deterministic Voice Commands** — Wake-word arming (`"Sanchalan"`), ASR-tolerant `"switch time"` aliases, ambiguous tab candidate disambiguation (`"choose 1"`), `"open whatsapp"`, multi-engine web search, and safe `"confirm close"` guardrails.
-6. **Voice Typing (Dictation)** — Deterministic spoken punctuation (`"period"`, `"comma"`, `"question mark"`, `"new line"`) and wake-word-free `"stop dictation"`.
-7. **Gaze-Based Two-Point Copy & Cut** — Pin `📍 Start`, track `👁️ End` with a 15-second countdown, normalize backward selection, block static-text cuts, and require explicit `"confirm cut"` in editable fields.
+## What's Inside the Simulation
+
+1. **System-Wide Wake Key (`"Sanchalan, let's begin"`)** — Starts on a virtual Windows desktop in Standby mode. Enable your **real browser microphone** (Web Speech API) right on the desktop screen and speak **`"Sanchalan, let's begin"`** (or use the simulate button) to activate SANCHALAN system-wide.
+2. **Full Windows Desktop & App Control** — Facial head-tracking cursor, 45px magnetic snapping, dwell clicks, mouth clicks, and voice commands work across the entire desktop:
+   - **File Explorer** (`Documents`, `Projects`, `Photos`, file previews, and hands-free `+ New Folder`)
+   - **Windows Notepad** (system-wide dictation and clipboard paste outside Chrome)
+   - **OS Accessibility Settings** (driver status & privacy telemetry)
+   - **Google Chrome** (tabs, AI link previews, YouTube caption summaries, gaze copy/cut, dictation)
+   - **Windows Taskbar & System Tray**
+3. **Dark Mode & Light Mode** — Toggle seamlessly from the top header (or by voice: `"Sanchalan, dark mode"` / `"Sanchalan, light mode"`).
+4. **Custom Duotone SVG Icon System** — Handcrafted vector icons throughout the desktop, apps, and control center.
+5. **Chrome Built-in AI Previews & Gaze Selection** — Simulated streaming Gemini Nano summaries (Summarizer API + YouTube XHR Captions / Prompt API), 5-point head calibration (`Alt+H`), mouth calibration (`Alt+M`), and two-point gaze Copy/Cut with explicit `"confirm cut"` protection.
 
 ## Run Locally
 
-Open `index.html` directly in any browser, or serve locally:
+Open `index.html` directly in Chrome/Edge, or run a local server (recommended for Web Speech API microphone access):
 
 ```bash
 python -m http.server 8765
