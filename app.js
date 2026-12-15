@@ -876,18 +876,18 @@
 
       const dRect = dom.osDesktop.getBoundingClientRect();
 
-      // Always animate virtual webcam head pose
+      // Always animate virtual webcam biometric head pose
       if (dRect.width > 0 && dRect.height > 0) {
         const normX = (state.cursorX / dRect.width) * 2 - 1;
         const normY = (state.cursorY / dRect.height) * 2 - 1;
         dom.telYaw.textContent = `${(normX * 22).toFixed(1)}°`;
         dom.telPitch.textContent = `${(normY * 16).toFixed(1)}°`;
 
-        dom.avatarHead.setAttribute('transform', `translate(${80 + normX * 13}, ${58 + normY * 8})`);
-        dom.pupilLeft.setAttribute('cx', -10 + normX * 2.2);
-        dom.pupilLeft.setAttribute('cy', -7 + normY * 1.8);
-        dom.pupilRight.setAttribute('cx', 10 + normX * 2.2);
-        dom.pupilRight.setAttribute('cy', -7 + normY * 1.8);
+        dom.avatarHead.setAttribute('transform', `translate(${90 + normX * 14}, ${58 + normY * 7})`);
+        dom.pupilLeft.setAttribute('cx', -12 + normX * 2.5);
+        dom.pupilLeft.setAttribute('cy', -5 + normY * 1.4);
+        dom.pupilRight.setAttribute('cx', 12 + normX * 2.5);
+        dom.pupilRight.setAttribute('cy', -5 + normY * 1.4);
       }
 
       if (state.osActive && state.gazeEnabled && state.inDesktop) {
@@ -1072,7 +1072,7 @@
   let mouthGestureFired = false;
 
   function beginMouthOpen() {
-    dom.avatarMouth.setAttribute('ry', '10');
+    dom.avatarMouth.setAttribute('ry', '7.5');
     dom.btnMouthAction.classList.add('holding');
     mouthHoldStart = performance.now();
     mouthGestureFired = false;
@@ -1094,7 +1094,7 @@
   }
 
   function endMouthOpen() {
-    dom.avatarMouth.setAttribute('ry', '2.2');
+    dom.avatarMouth.setAttribute('ry', '1.8');
     dom.btnMouthAction.classList.remove('holding');
     clearTimeout(mouthHoldTimer);
     clearInterval(mouthHoldInterval);
@@ -1185,7 +1185,7 @@
   // 12. Deterministic OS-Wide & Browser Voice Engine
   // =========================================================================
   const WAKE_REGEX = /^(?:sanchalan|sanchaalan|sun\s*chalan|san\s*chalan|sanchalaan)\b[\s,.:;-]*/i;
-  const OS_WAKE_BEGIN_REGEX = /(?:sanchalan|sanchaalan|sun\s*chalan|san\s*chalan)\b[\s,.:;-]*(?:let'?s\s+begin|let\s+us\s+begin|begin|start|wake\s+up)/i;
+  const OS_WAKE_BEGIN_REGEX = /^(?:sanchalan|sanchaalan|sun\s*chalan|san\s*chalan|sanchalaan)\b[\s,.:;-]*(?:let'?s\s+begin|let\s+us\s+begin|begin|wake\s+up)$/i;
   const STOP_DICTATION_EXACT = /^(?:stop dictation|stop typing|end dictation|finish dictation|stop voice typing|stop listening)$/i;
 
   function setVoiceUI(pillText, pillClass, dotClass, statusMsg, heard, interpreted) {
@@ -1195,6 +1195,15 @@
     dom.spVoiceStatusText.textContent = statusMsg;
     if (heard !== undefined) dom.spHeard.textContent = heard;
     if (interpreted !== undefined) dom.spInterpreted.textContent = interpreted;
+  }
+
+  function clearArmedUI() {
+    clearTimeout(state.armTimer);
+    clearInterval(state.armCountdownInterval);
+    dom.spArmBtn.classList.remove('armed-btn');
+    dom.spArmBtn.textContent = 'Arm Command (10s)';
+    dom.voiceSimInput.classList.remove('armed-input');
+    dom.voiceSimInput.placeholder = 'Speak or type e.g. "sanchalan open documents"';
   }
 
   function showHUD(text, mode = 'idle', durationMs = 2500) {
@@ -1215,29 +1224,37 @@
   }
 
   function armVoiceCommands(source = 'Wake Phrase') {
-    clearTimeout(state.armTimer);
-    clearInterval(state.armCountdownInterval);
+    clearArmedUI();
     state.voiceState = 'armed';
-    let remaining = 5;
-    setVoiceUI('Listening', 'pill-armed', 'armed', `Armed via ${source} (${remaining}s)`, source, 'Armed (5s window)');
+    let remaining = 10;
+
+    dom.spArmBtn.classList.add('armed-btn');
+    dom.spArmBtn.textContent = `Armed (${remaining}s) — Cancel`;
+    dom.voiceSimInput.classList.add('armed-input');
+    dom.voiceSimInput.placeholder = 'Armed! Speak or type any command (no "Sanchalan" needed)...';
+    if (source === 'Manual Arm Button') dom.voiceSimInput.focus();
+
+    setVoiceUI('Listening', 'pill-armed', 'armed', `Armed via ${source} (${remaining}s)`, source, 'Armed (10s window)');
+    setLastResult('Command mode armed! Speak aloud or type any command (e.g. "open documents", "next tab", "dark mode").');
     showHUD(`Listening for command... (${remaining}s)`, 'armed', 0);
 
     state.armCountdownInterval = setInterval(() => {
       remaining -= 1;
       if (remaining > 0 && state.voiceState === 'armed') {
+        dom.spArmBtn.textContent = `Armed (${remaining}s) — Cancel`;
         dom.spVoiceStatusText.textContent = `Listening for command... (${remaining}s)`;
         dom.hudText.textContent = `Listening for command... (${remaining}s)`;
       }
     }, 1000);
 
     state.armTimer = setTimeout(() => {
-      clearInterval(state.armCountdownInterval);
       if (state.voiceState === 'armed') {
+        clearArmedUI();
         state.voiceState = 'idle';
         setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”');
         showHUD('Command window timed out.', 'idle', 1800);
       }
-    }, 5000);
+    }, 10000);
   }
 
   function processVoiceUtterance(rawInput) {
@@ -1321,8 +1338,7 @@
       return;
     }
 
-    clearTimeout(state.armTimer);
-    clearInterval(state.armCountdownInterval);
+    clearArmedUI();
     executeCommand(commandText, raw);
   }
 
@@ -1393,15 +1409,36 @@
       setLastResult('Minimized open windows to show Desktop.');
       return;
     }
+    const winCtlMatch = lower.match(/^(close|minimize)\s+(chrome|browser|explorer|file explorer|notepad|notes|settings|window)$/);
+    if (winCtlMatch) {
+      const verb = winCtlMatch[1];
+      const rawApp = winCtlMatch[2];
+      const appKey = rawApp === 'browser' ? 'chrome'
+        : rawApp.includes('explorer') ? 'explorer'
+        : rawApp === 'notes' ? 'notepad'
+        : rawApp === 'window' ? state.focusedApp
+        : rawApp;
+      if (appKey && APP_WINDOWS[appKey]) {
+        if (verb === 'close') closeApp(appKey);
+        else minimizeApp(appKey);
+        setLastResult(`${verb === 'close' ? 'Closed' : 'Minimized'} ${appKey}.`);
+        showHUD(`${verb === 'close' ? 'Closed' : 'Minimized'} ${appKey}`, 'idle', 1800);
+      }
+      state.voiceState = 'idle';
+      setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”', `“${originalRaw}”`, `os_${verb}_${appKey || 'window'}`);
+      return;
+    }
     if (/^(?:dark mode|enable dark mode|switch to dark mode)$/i.test(lower)) {
       applyTheme('dark');
       state.voiceState = 'idle';
+      setVoiceUI('OS Active', 'pill-idle', 'live', 'Dark Mode enabled', `“${originalRaw}”`, 'theme_dark');
       setLastResult('Switched to Dark Mode.');
       return;
     }
     if (/^(?:light mode|enable light mode|switch to light mode)$/i.test(lower)) {
       applyTheme('light');
       state.voiceState = 'idle';
+      setVoiceUI('OS Active', 'pill-idle', 'live', 'Light Mode enabled', `“${originalRaw}”`, 'theme_light');
       setLastResult('Switched to Light Mode.');
       return;
     }
@@ -1655,6 +1692,26 @@
       targetEl.selectionStart = targetEl.selectionEnd = s + state.clipboardText.length;
       setLastResult(`Pasted ${state.clipboardText.length} characters.`);
       showHUD('Pasted from clipboard', 'idle', 1800);
+      return;
+    }
+
+    if (/^select all$/i.test(lower)) {
+      const targetEl = getActiveEditable() || (state.focusedApp === 'notepad' ? dom.notepadArea : dom.demoComposer);
+      targetEl.focus();
+      targetEl.select();
+      state.voiceState = 'idle';
+      setVoiceUI('OS Active', 'pill-idle', 'live', 'Selected all text', `“${originalRaw}”`, 'select_all');
+      setLastResult('Selected all text in active editor.');
+      showHUD('Selected all text', 'idle', 1600);
+      return;
+    }
+
+    if (/^(?:undo|redo)$/i.test(lower)) {
+      document.execCommand(lower);
+      state.voiceState = 'idle';
+      setVoiceUI('OS Active', 'pill-idle', 'live', `Executed ${lower}`, `“${originalRaw}”`, lower);
+      setLastResult(`Executed ${lower}.`);
+      showHUD(`Executed ${lower}`, 'idle', 1500);
       return;
     }
 
@@ -1962,10 +2019,10 @@
       state.mouthCalStep = 1;
       dom.mouthCalInstruction.textContent = 'Step 2 of 2: Open your mouth wide (simulated), then click “Sample Wide Open”.';
       dom.mouthCalFill.style.width = '84%';
-      dom.avatarMouth.setAttribute('ry', '10');
+      dom.avatarMouth.setAttribute('ry', '7.5');
       dom.btnSampleMouth.textContent = 'Sample Wide Open';
     } else {
-      dom.avatarMouth.setAttribute('ry', '2.2');
+      dom.avatarMouth.setAttribute('ry', '1.8');
       dom.mouthCalOverlay.classList.add('hidden');
       completeTask('run-mouth-cal');
       dom.spMouthStatus.textContent = 'Calibrated (adaptive threshold saved)';
@@ -2190,7 +2247,7 @@
     dom.btnCancelHeadCal.addEventListener('click', () => dom.headCalOverlay.classList.add('hidden'));
     dom.btnSampleMouth.addEventListener('click', advanceMouthCalibration);
     dom.btnCancelMouthCal.addEventListener('click', () => {
-      dom.avatarMouth.setAttribute('ry', '2.2');
+      dom.avatarMouth.setAttribute('ry', '1.8');
       dom.mouthCalOverlay.classList.add('hidden');
     });
 
@@ -2237,6 +2294,14 @@
     });
 
     dom.spArmBtn.addEventListener('click', () => {
+      if (state.voiceState === 'armed') {
+        clearArmedUI();
+        state.voiceState = 'idle';
+        setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”');
+        setLastResult('Command listening cancelled.');
+        showHUD('Arm cancelled', 'idle', 1400);
+        return;
+      }
       if (!state.osActive) wakeOSSanchalan('Manual Arm');
       armVoiceCommands('Manual Arm Button');
     });

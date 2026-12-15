@@ -325,11 +325,81 @@ body {
 
 .desktop-wallpaper {
   position: absolute;
-  inset: 0;
+  inset: 0 0 46px 0;
   background:
     radial-gradient(circle at 82% 18%, rgba(124, 58, 237, 0.45), transparent 46%),
-    radial-gradient(circle at 20% 82%, rgba(6, 182, 212, 0.32), transparent 44%);
+    radial-gradient(circle at 20% 82%, rgba(6, 182, 212, 0.34), transparent 44%);
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 48px 56px 136px;
+}
+
+.wallpaper-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.85;
+}
+
+.desktop-quote {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+  text-align: left;
+  color: rgba(255, 255, 255, 0.94);
+  padding: 26px 32px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28);
+}
+
+.quote-mark {
+  display: block;
+  font-size: 56px;
+  line-height: 0.65;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #38BDF8;
+  opacity: 0.85;
+  margin-bottom: 10px;
+}
+
+.desktop-quote p {
+  font-size: clamp(19px, 2.1vw, 25px);
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: -0.2px;
+  text-shadow: 0 2px 12px rgba(15, 23, 42, 0.45);
+}
+
+.desktop-quote p strong {
+  font-weight: 800;
+  background: linear-gradient(90deg, #7DD3FC 0%, #C4B5FD 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.quote-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.quote-line {
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #38BDF8, #818CF8);
 }
 
 /* Desktop Icons */
@@ -1325,7 +1395,7 @@ body {
 .webcam-title { display: inline-flex; align-items: center; gap: 4px; }
 .fps-badge { background: rgba(59, 130, 246, 0.25); color: #93C5FD; padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 700; }
 .fps-badge.live { background: rgba(16, 185, 129, 0.25); color: #6EE7B7; }
-.head-avatar-svg { width: 100%; height: 94px; display: block; border-radius: 6px; }
+.head-avatar-svg { width: 100%; height: 112px; display: block; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.18); }
 .webcam-telemetry { display: flex; justify-content: space-between; font-size: 10px; color: #94A3B8; margin-top: 4px; }
 .webcam-telemetry strong { color: #F8FAFC; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .webcam-actions { margin-top: 6px; }
@@ -1497,7 +1567,16 @@ body {
 .diag-row strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--text); }
 
 .voice-sim-form { display: flex; gap: 6px; }
-.voice-sim-form input { flex: 1; }
+.voice-sim-form input { flex: 1; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.voice-sim-form input.armed-input {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.26);
+}
+.sp-btn.armed-btn {
+  background: #F59E0B;
+  color: #0F172A;
+  border-color: #F59E0B;
+}
 .voice-quick-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .chip-btn {
   border: 1px solid var(--border);
