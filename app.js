@@ -336,7 +336,9 @@
     smartWheel: $('smart-wheel'),
     btnTaskWheel: $('btn-task-wheel'),
     spWheelToggle: $('sp-wheel-toggle'),
+    spWheelState: $('sp-wheel-state'),
     spOskToggle: $('sp-osk-toggle'),
+    spOskState: $('sp-osk-state'),
 
     aiTooltip: $('ai-tooltip'),
     tooltipBadge: $('tooltip-badge'),
@@ -2313,7 +2315,9 @@
     if (visible && !state.osActive) wakeOSSanchalan('On-Screen Keyboard');
     state.oskVisible = visible;
     dom.oskPanel.classList.toggle('hidden', !visible);
-    dom.spOskToggle.checked = visible;
+    dom.spOskToggle.classList.toggle('active', visible);
+    dom.spOskToggle.setAttribute('aria-pressed', String(visible));
+    if (dom.spOskState) dom.spOskState.textContent = visible ? 'ON' : 'OFF';
     dom.btnTaskOsk.classList.toggle('open', visible);
     if (visible) {
       renderOsk();
@@ -2325,7 +2329,9 @@
     if (visible && !state.osActive) wakeOSSanchalan('Smart Action Wheel');
     state.wheelVisible = visible;
     dom.smartWheel.classList.toggle('hidden', !visible);
-    dom.spWheelToggle.checked = visible;
+    dom.spWheelToggle.classList.toggle('active', visible);
+    dom.spWheelToggle.setAttribute('aria-pressed', String(visible));
+    if (dom.spWheelState) dom.spWheelState.textContent = visible ? 'ON' : 'OFF';
     dom.btnTaskWheel.classList.toggle('open', visible);
     if (visible) {
       showHUD('Smart Action Wheel active — small head turns reach every task', 'idle', 2400);
@@ -2507,14 +2513,14 @@
     // On-Screen Keyboard & Smart Action Wheel Controls
     dom.btnCloseOsk.addEventListener('click', () => setOskVisible(false));
     dom.btnTaskOsk.addEventListener('click', () => setOskVisible(!state.oskVisible));
-    dom.spOskToggle.addEventListener('change', (e) => setOskVisible(e.target.checked));
+    dom.spOskToggle.addEventListener('click', () => setOskVisible(!state.oskVisible));
     dom.oskPanel.addEventListener('click', (e) => {
       const wordBtn = e.target.closest('[data-osk-word]');
       if (wordBtn) typeOskText(wordBtn.getAttribute('data-osk-word'));
     });
 
     dom.btnTaskWheel.addEventListener('click', () => setWheelVisible(!state.wheelVisible));
-    dom.spWheelToggle.addEventListener('change', (e) => setWheelVisible(e.target.checked));
+    dom.spWheelToggle.addEventListener('click', () => setWheelVisible(!state.wheelVisible));
     dom.smartWheel.addEventListener('click', (e) => {
       const wb = e.target.closest('[data-wheel-action]');
       if (wb) handleWheelAction(wb.getAttribute('data-wheel-action'));

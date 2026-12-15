@@ -886,17 +886,17 @@
           <button id="sp-wake-btn" class="sp-btn primary small">Wake OS Mode</button>
           <button id="sp-sleep-btn" class="sp-btn secondary small">Sleep</button>
         </div>
-        <div class="sp-assist-toggles">
-          <label class="sp-toggle">
-            <input type="checkbox" id="sp-wheel-toggle">
-            <span class="sp-slider"></span>
-            <span>Smart Action Wheel (Low-Mobility)</span>
-          </label>
-          <label class="sp-toggle">
-            <input type="checkbox" id="sp-osk-toggle">
-            <span class="sp-slider"></span>
-            <span>On-Screen Gaze Keyboard</span>
-          </label>
+        <div class="sp-square-grid">
+          <button type="button" id="sp-wheel-toggle" class="sp-square-btn" aria-pressed="false">
+            <svg class="ic lg"><use href="#ic-wheel"/></svg>
+            <span class="sq-title">Smart Action Wheel</span>
+            <span class="sq-state" id="sp-wheel-state">OFF</span>
+          </button>
+          <button type="button" id="sp-osk-toggle" class="sp-square-btn" aria-pressed="false">
+            <svg class="ic lg"><use href="#ic-keyboard"/></svg>
+            <span class="sq-title">On-Screen Keyboard</span>
+            <span class="sq-state" id="sp-osk-state">OFF</span>
+          </button>
         </div>
       </div>
 

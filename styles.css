@@ -1632,12 +1632,64 @@ body {
    Assistive Toggles, Gaze On-Screen Keyboard (OSK) & Smart Action Wheel
    ========================================================================== */
 
-.sp-assist-toggles {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.sp-square-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   padding-top: 8px;
   border-top: 1px dashed var(--border);
+}
+
+.sp-square-btn {
+  aspect-ratio: 1 / 1;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  color: var(--text);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.sp-square-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.sp-square-btn.active {
+  background: var(--brand-grad);
+  border-color: #60A5FA;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
+}
+
+.sp-square-btn .sq-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.sp-square-btn .sq-state {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--text-sec);
+}
+
+.sp-square-btn.active .sq-state {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
 }
 
 /* Gaze On-Screen Keyboard */
