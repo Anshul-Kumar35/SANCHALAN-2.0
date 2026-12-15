@@ -32,8 +32,8 @@
     {
       id: 'calibration',
       short: '3. Calibration',
-      title: 'Head & Mouth Calibration (Alt+H / Alt+M)',
-      desc: 'Personalize SANCHALAN to your natural head movement range with 5-point calibration and learn your mouth-open threshold so clicks are effortless everywhere.',
+      title: '100% Hands-Free Head & Mouth Calibration',
+      desc: 'No keyboard needed — personalize SANCHALAN to your natural head turn range by simply holding your gaze on each glowing ring, and calibrate your mouth-open threshold hands-free.',
       highlightSelector: '#sp-gaze-card',
       app: 'chrome',
       scrollTo: 0,
@@ -189,6 +189,9 @@
     openApps: new Set(),
     focusedApp: null,
     currentFolder: 'documents',
+    oskVisible: false,
+    oskShift: false,
+    wheelVisible: false,
 
     // Gaze & Cursor (Coordinates relative to #os-desktop)
     gazeEnabled: true,
@@ -315,6 +318,9 @@
 
     fpsBadge: $('fps-badge'),
     avatarHead: $('avatar-head'),
+    avatarFaceFeatures: $('avatar-face-features'),
+    earLeft: $('ear-left'),
+    earRight: $('ear-right'),
     avatarMouth: $('avatar-mouth'),
     pupilLeft: $('pupil-left'),
     pupilRight: $('pupil-right'),
@@ -322,6 +328,15 @@
     telPitch: $('tel-pitch'),
     btnMouthAction: $('btn-mouth-action'),
     mouthHoldFill: $('mouth-hold-fill'),
+
+    oskPanel: $('osk-panel'),
+    oskKeys: $('osk-keys'),
+    btnCloseOsk: $('btn-close-osk'),
+    btnTaskOsk: $('btn-task-osk'),
+    smartWheel: $('smart-wheel'),
+    btnTaskWheel: $('btn-task-wheel'),
+    spWheelToggle: $('sp-wheel-toggle'),
+    spOskToggle: $('sp-osk-toggle'),
 
     aiTooltip: $('ai-tooltip'),
     tooltipBadge: $('tooltip-badge'),
@@ -848,6 +863,9 @@
   // =========================================================================
   function isElementVisibleOnDesktop(el) {
     if (!el || el.offsetParent === null) return false;
+    // When a calibration overlay is active, only target elements inside that overlay
+    if (!dom.headCalOverlay.classList.contains('hidden')) return dom.headCalOverlay.contains(el);
+    if (!dom.mouthCalOverlay.classList.contains('hidden')) return dom.mouthCalOverlay.contains(el);
     // Ignore elements inside minimized/hidden windows
     const parentWin = el.closest('.os-window');
     if (parentWin && parentWin.classList.contains('hidden')) return false;
@@ -876,18 +894,33 @@
 
       const dRect = dom.osDesktop.getBoundingClientRect();
 
-      // Always animate virtual webcam biometric head pose
+      // Realistic head-turn animation (head stays anchored on neck, features turn in 3D perspective)
       if (dRect.width > 0 && dRect.height > 0) {
         const normX = (state.cursorX / dRect.width) * 2 - 1;
         const normY = (state.cursorY / dRect.height) * 2 - 1;
         dom.telYaw.textContent = `${(normX * 22).toFixed(1)}°`;
         dom.telPitch.textContent = `${(normY * 16).toFixed(1)}°`;
 
-        dom.avatarHead.setAttribute('transform', `translate(${90 + normX * 14}, ${58 + normY * 7})`);
-        dom.pupilLeft.setAttribute('cx', -12 + normX * 2.5);
-        dom.pupilLeft.setAttribute('cy', -5 + normY * 1.4);
-        dom.pupilRight.setAttribute('cx', 12 + normX * 2.5);
-        dom.pupilRight.setAttribute('cy', -5 + normY * 1.4);
+        const headTilt = normX * 3.2;
+        const pivotX = 90 + normX * 2.2;
+        const pivotY = 58 + normY * 1.6;
+        dom.avatarHead.setAttribute('transform', `translate(${pivotX.toFixed(1)}, ${pivotY.toFixed(1)}) rotate(${headTilt.toFixed(2)})`);
+
+        if (dom.avatarFaceFeatures) {
+          const turnX = normX * 7.2;
+          const turnY = normY * 4.2;
+          const scaleX = 1 - Math.abs(normX) * 0.08;
+          dom.avatarFaceFeatures.setAttribute('transform', `translate(${turnX.toFixed(1)}, ${turnY.toFixed(1)}) scale(${scaleX.toFixed(3)}, 1)`);
+        }
+        if (dom.earLeft && dom.earRight) {
+          dom.earLeft.setAttribute('opacity', String(Math.max(0.25, 0.85 - normX * 0.45).toFixed(2)));
+          dom.earRight.setAttribute('opacity', String(Math.max(0.25, 0.85 + normX * 0.45).toFixed(2)));
+        }
+
+        dom.pupilLeft.setAttribute('cx', (-12 + normX * 2.4).toFixed(1));
+        dom.pupilLeft.setAttribute('cy', (-5 + normY * 1.4).toFixed(1));
+        dom.pupilRight.setAttribute('cx', (12 + normX * 2.4).toFixed(1));
+        dom.pupilRight.setAttribute('cy', (-5 + normY * 1.4).toFixed(1));
       }
 
       if (state.osActive && state.gazeEnabled && state.inDesktop) {
@@ -1040,7 +1073,7 @@
       processVoiceUtterance(simVoice);
       return;
     }
-    // Generic clickable button fallback
+    // Generic clickable button fallback (also covers OSK keys, Smart Wheel, & Calibration targets)
     el.click();
   }
 
@@ -1182,11 +1215,60 @@
   }
 
   // =========================================================================
-  // 12. Deterministic OS-Wide & Browser Voice Engine
+  // 12. Fuzzy & ASR-Tolerant OS-Wide & Browser Voice Engine
   // =========================================================================
-  const WAKE_REGEX = /^(?:sanchalan|sanchaalan|sun\s*chalan|san\s*chalan|sanchalaan)\b[\s,.:;-]*/i;
-  const OS_WAKE_BEGIN_REGEX = /^(?:sanchalan|sanchaalan|sun\s*chalan|san\s*chalan|sanchalaan)\b[\s,.:;-]*(?:let'?s\s+begin|let\s+us\s+begin|begin|wake\s+up)$/i;
-  const STOP_DICTATION_EXACT = /^(?:stop dictation|stop typing|end dictation|finish dictation|stop voice typing|stop listening)$/i;
+  const WAKE_PHONETIC_SET = new Set([
+    'sanchalan', 'sanchaalan', 'sanchalaan', 'sanchal', 'sanchala', 'sanchalon',
+    'sanchar', 'sanjalan', 'sanjay', 'sanchez', 'sankalp', 'chalan', 'chalen',
+    'central', 'sunshine', 'sanchalin', 'sanchulan', 'sanchallan', 'sanchalen'
+  ]);
+  const WAKE_PREFIX_REGEX = /^(?:hey|ok|okay|hi|hello)\s+/i;
+  const OS_WAKE_INTENT_REGEX = /^(?:let'?s\s+begin|let\s+us\s+begin|begin|wake\s+up|turn\s+on|activate|start\s+system|start\s+sanchalan|power\s+on|let'?s\s+start|let'?s\s+go|come\s+on)$/i;
+  const STOP_DICTATION_EXACT = /^(?:stop dictation|stop typing|stop writing|end dictation|finish dictation|finish typing|done typing|done writing|stop voice typing|stop listening)$/i;
+
+  function levenshtein(a, b) {
+    const m = a.length;
+    const n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function isFuzzyWakeWord(token) {
+    const clean = token.toLowerCase().replace(/[^a-z]/g, '');
+    if (!clean || clean.length < 4) return false;
+    if (WAKE_PHONETIC_SET.has(clean)) return true;
+    return levenshtein(clean, 'sanchalan') <= 3;
+  }
+
+  // Extracts fuzzy wake word from start of utterance (handles 1-word and 2-word ASR splits like "sun chalan" / "son chalan")
+  function parseWakePrefix(rawText) {
+    const trimmed = rawText.replace(WAKE_PREFIX_REGEX, '').trim();
+    const tokens = trimmed.split(/\s+/);
+    if (!tokens.length) return { hasWake: false, matchedWake: '', rest: trimmed };
+
+    // Check 2-word split first (e.g. "sun chalan", "san chalan", "sun salon", "son chalan")
+    if (tokens.length >= 2) {
+      const joined2 = (tokens[0] + tokens[1]).toLowerCase().replace(/[^a-z]/g, '');
+      if (isFuzzyWakeWord(joined2)) {
+        const rest = tokens.slice(2).join(' ').replace(/^[,.:;-]+\s*/, '').trim();
+        return { hasWake: true, matchedWake: `${tokens[0]} ${tokens[1]}`, rest };
+      }
+    }
+    // Check 1-word fuzzy match (e.g. "sanchalan", "sanchal", "sanjalan", "chalan", "central")
+    if (isFuzzyWakeWord(tokens[0])) {
+      const rest = tokens.slice(1).join(' ').replace(/^[,.:;-]+\s*/, '').trim();
+      return { hasWake: true, matchedWake: tokens[0], rest };
+    }
+    return { hasWake: false, matchedWake: '', rest: trimmed };
+  }
 
   function setVoiceUI(pillText, pillClass, dotClass, statusMsg, heard, interpreted) {
     dom.spVoicePill.textContent = pillText;
@@ -1264,9 +1346,13 @@
     dom.spHeard.textContent = `“${raw}”`;
     dom.wakeLiveHeard.textContent = `Heard: “${raw}”`;
     const cleaned = raw.replace(/[.!?]+$/, '').trim();
+    const wakeInfo = parseWakePrefix(cleaned);
 
-    // 0. System-Wide OS Wake Key ("Sanchalan, let's begin")
-    if (OS_WAKE_BEGIN_REGEX.test(cleaned)) {
+    // 0. System-Wide OS Wake Key ("Sanchalan, let's begin" + fuzzy wake & synonyms)
+    if (
+      (wakeInfo.hasWake && OS_WAKE_INTENT_REGEX.test(wakeInfo.rest)) ||
+      /^(?:let'?s\s+begin|let\s+us\s+begin|wake\s+up\s+sanchalan)$/i.test(cleaned)
+    ) {
       wakeOSSanchalan(`“${raw}”`);
       return;
     }
@@ -1274,14 +1360,13 @@
     // If SANCHALAN is still in OS Standby, prompt the wake key!
     if (!state.osActive) {
       setVoiceUI('Standby', 'pill-armed', 'armed', 'Say “Sanchalan, let’s begin” to start', `“${raw}”`, 'waiting_for_wake_key');
-      setLastResult('SANCHALAN is in Standby. Say “Sanchalan, let’s begin” to activate across Windows.', false);
+      setLastResult('SANCHALAN is in Standby. Say “Sanchalan, let’s begin” (or “wake up”) to activate across Windows.', false);
       return;
     }
 
-    // 1. Dictation mode (wake-word-free stop detection)
+    // 1. Dictation mode (wake-word-free tolerant stop detection)
     if (state.voiceState === 'dictating') {
-      const withoutWake = cleaned.replace(WAKE_REGEX, '').trim();
-      if (STOP_DICTATION_EXACT.test(cleaned) || (WAKE_REGEX.test(cleaned) && STOP_DICTATION_EXACT.test(withoutWake))) {
+      if (STOP_DICTATION_EXACT.test(cleaned) || (wakeInfo.hasWake && STOP_DICTATION_EXACT.test(wakeInfo.rest))) {
         state.voiceState = 'idle';
         completeTask('stop-dict');
         setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”', `“${raw}”`, 'stop_dictation');
@@ -1294,9 +1379,9 @@
     }
 
     // 2. Confirmation states
-    const lowerNoWake = cleaned.replace(WAKE_REGEX, '').trim().toLowerCase();
+    const lowerNoWake = (wakeInfo.hasWake ? wakeInfo.rest : cleaned).toLowerCase();
     if (state.voiceState === 'waiting-close-confirmation') {
-      if (lowerNoWake === 'confirm close') {
+      if (/^(?:confirm close|yes close|yes|confirm)$/i.test(lowerNoWake)) {
         state.voiceState = 'idle';
         const closed = closeTabById(state.activeTabId);
         setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”', `“${raw}”`, 'confirm_close');
@@ -1304,7 +1389,7 @@
         showHUD(closed ? 'Tab closed' : 'Last tab kept open', closed ? 'idle' : 'error', 2000);
         return;
       }
-      if (lowerNoWake === 'cancel' || lowerNoWake === 'cancel close') {
+      if (/^(?:cancel|cancel close|no|never mind)$/i.test(lowerNoWake)) {
         state.voiceState = 'idle';
         setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”', `“${raw}”`, 'cancel_close');
         setLastResult('Close cancelled.');
@@ -1313,8 +1398,8 @@
     }
 
     if (state.voiceState === 'waiting-cut-confirmation') {
-      if (lowerNoWake === 'confirm cut') { executeConfirmedCut(raw); return; }
-      if (lowerNoWake === 'cancel' || lowerNoWake === 'cancel cut') {
+      if (/^(?:confirm cut|yes cut|yes|confirm)$/i.test(lowerNoWake)) { executeConfirmedCut(raw); return; }
+      if (/^(?:cancel|cancel cut|no|never mind)$/i.test(lowerNoWake)) {
         state.pendingCutData = null;
         state.voiceState = 'idle';
         setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”', `“${raw}”`, 'cancel_cut');
@@ -1323,18 +1408,17 @@
       }
     }
 
-    const hasWake = WAKE_REGEX.test(cleaned);
-    const commandText = hasWake ? cleaned.replace(WAKE_REGEX, '').trim() : cleaned;
+    const commandText = wakeInfo.hasWake ? wakeInfo.rest : cleaned;
 
-    if (hasWake && !commandText) {
-      armVoiceCommands('Wake Phrase (“sanchalan”)');
+    if (wakeInfo.hasWake && !commandText) {
+      armVoiceCommands(`Wake (“${wakeInfo.matchedWake}”)`);
       return;
     }
 
     const isDirectAlias = /^(?:switch\s+time|change\s+time|go\s+to\s+time|choose\s+[1-5]|confirm\s+close|confirm\s+cut|cancel\s+(?:selection|copy|cut))/i.test(commandText);
-    if (!hasWake && state.voiceState !== 'armed' && !isDirectAlias && !state.selectionMode) {
-      setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”', `“${raw}”`, 'Ignored (say “Sanchalan” first)');
-      setLastResult('Ignored — say “Sanchalan” before commands (privacy boundary).', false);
+    if (!wakeInfo.hasWake && state.voiceState !== 'armed' && !isDirectAlias && !state.selectionMode) {
+      setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”', `“${raw}”`, 'Ignored (say “Sanchalan” or click Arm)');
+      setLastResult('Ignored — say “Sanchalan” before commands or click Arm Command.', false);
       return;
     }
 
@@ -1346,33 +1430,34 @@
     const cmd = cmdRaw.trim();
     const lower = cmd.toLowerCase();
 
-    // --- OS-Wide Desktop Commands ---
-    if (/^(?:go to sleep|sleep|standby|stop sanchalan)$/i.test(lower)) {
+    // --- OS-Wide Desktop Commands (Tolerant synonyms & ASR variants) ---
+    if (/^(?:go to sleep|sleep|standby|pause sanchalan|turn off|stop sanchalan)$/i.test(lower)) {
       sleepOSSanchalan();
       return;
     }
-    if (/^(?:open documents|open document folder|open my documents)$/i.test(lower)) {
+    if (/(?:open|show|launch|go to)?\s*(?:documents?|docs|doc folder|my files|files)$/i.test(lower)) {
       openApp('explorer', { folder: 'documents' });
       state.voiceState = 'idle';
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Opened Documents', `“${originalRaw}”`, 'os_open_folder(documents)');
       setLastResult('Opened Windows File Explorer → Documents.');
       return;
     }
-    if (/^(?:open projects|open project folder|open projects folder)$/i.test(lower)) {
+    if (/(?:open|show|launch|go to)?\s*(?:projects?|project folder|code folder|workspace)$/i.test(lower)) {
       openApp('explorer', { folder: 'projects' });
       state.voiceState = 'idle';
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Opened Projects', `“${originalRaw}”`, 'os_open_folder(projects)');
       setLastResult('Opened Windows File Explorer → Projects.');
       return;
     }
-    if (/^(?:open photos|open pictures|open file explorer|open explorer)$/i.test(lower)) {
-      openApp('explorer', { folder: lower.includes('photo') || lower.includes('picture') ? 'photos' : 'documents' });
+    if (/(?:open|show|launch|go to)?\s*(?:photos?|pictures?|pics|gallery|images|file explorer|explorer)$/i.test(lower)) {
+      const isPic = /photo|picture|pic|gallery|image/.test(lower);
+      openApp('explorer', { folder: isPic ? 'photos' : 'documents' });
       state.voiceState = 'idle';
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Opened File Explorer', `“${originalRaw}”`, 'os_open_explorer');
       setLastResult('Opened Windows File Explorer.');
       return;
     }
-    if (/^(?:new folder|create folder|create new folder)$/i.test(lower)) {
+    if (/^(?:new folder|create folder|create new folder|make folder|add folder)$/i.test(lower)) {
       openApp('explorer', { folder: state.currentFolder });
       createNewFolderInExplorer();
       state.voiceState = 'idle';
@@ -1380,36 +1465,65 @@
       setLastResult('Created a new folder in File Explorer.');
       return;
     }
-    if (/^(?:open notepad|open notes|launch notepad)$/i.test(lower)) {
+    if (/(?:open|show|launch|go to)?\s*(?:notepad|note pad|notes|text editor|editor)$/i.test(lower)) {
       openApp('notepad');
       dom.notepadArea.focus();
       state.voiceState = 'idle';
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Opened Notepad', `“${originalRaw}”`, 'os_open_notepad');
-      setLastResult('Opened Windows Notepad (ready for dictation or paste).');
+      setLastResult('Opened Windows Notepad (ready for dictation or on-screen keyboard).');
       return;
     }
-    if (/^(?:open chrome|open browser|launch chrome)$/i.test(lower)) {
+    if (/(?:open|show|launch|go to)?\s*(?:chrome|google chrome|browser|internet|web browser|crown|comb)$/i.test(lower)) {
       openApp('chrome');
       state.voiceState = 'idle';
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Opened Chrome', `“${originalRaw}”`, 'os_open_chrome');
       setLastResult('Opened Chrome Browser.');
       return;
     }
-    if (/^(?:open settings|open os settings|open accessibility settings)$/i.test(lower)) {
+    if (/(?:open|show|launch|go to)?\s*(?:settings|os settings|system settings|accessibility settings)$/i.test(lower)) {
       openApp('settings');
       state.voiceState = 'idle';
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Opened Settings', `“${originalRaw}”`, 'os_open_settings');
       setLastResult('Opened Windows Accessibility Settings.');
       return;
     }
-    if (/^(?:show desktop|minimize all|go to desktop)$/i.test(lower)) {
+    // --- On-Screen Keyboard & Smart Action Wheel Voice Commands ---
+    if (/^(?:open|show|enable|turn on)?\s*(?:keyboard|on ?screen keyboard|virtual keyboard|gaze keyboard)$/i.test(lower)) {
+      setOskVisible(true);
+      state.voiceState = 'idle';
+      setVoiceUI('OS Active', 'pill-idle', 'live', 'On-Screen Keyboard open', `“${originalRaw}”`, 'open_keyboard');
+      setLastResult('Opened Gaze On-Screen Keyboard.');
+      return;
+    }
+    if (/^(?:close|hide|disable|turn off)\s*(?:keyboard|on ?screen keyboard|virtual keyboard)$/i.test(lower)) {
+      setOskVisible(false);
+      state.voiceState = 'idle';
+      setVoiceUI('OS Active', 'pill-idle', 'live', 'Keyboard hidden', `“${originalRaw}”`, 'close_keyboard');
+      setLastResult('Hidden On-Screen Keyboard.');
+      return;
+    }
+    if (/^(?:open|show|enable|turn on)?\s*(?:action wheel|smart wheel|smart action wheel|wheel|radial menu|quick wheel)$/i.test(lower)) {
+      setWheelVisible(true);
+      state.voiceState = 'idle';
+      setVoiceUI('OS Active', 'pill-idle', 'live', 'Smart Action Wheel open', `“${originalRaw}”`, 'open_action_wheel');
+      setLastResult('Opened Smart Action Wheel for restricted head movement.');
+      return;
+    }
+    if (/^(?:close|hide|disable|turn off)\s*(?:action wheel|smart wheel|smart action wheel|wheel|radial menu)$/i.test(lower)) {
+      setWheelVisible(false);
+      state.voiceState = 'idle';
+      setVoiceUI('OS Active', 'pill-idle', 'live', 'Action Wheel hidden', `“${originalRaw}”`, 'close_action_wheel');
+      setLastResult('Hidden Smart Action Wheel.');
+      return;
+    }
+    if (/^(?:show desktop|minimize all|go to desktop|home screen|desktop)$/i.test(lower)) {
       showDesktop();
       state.voiceState = 'idle';
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Showing Desktop', `“${originalRaw}”`, 'os_show_desktop');
       setLastResult('Minimized open windows to show Desktop.');
       return;
     }
-    const winCtlMatch = lower.match(/^(close|minimize)\s+(chrome|browser|explorer|file explorer|notepad|notes|settings|window)$/);
+    const winCtlMatch = lower.match(/^(close|minimize|hide)\s+(chrome|browser|explorer|file explorer|notepad|notes|settings|window)$/);
     if (winCtlMatch) {
       const verb = winCtlMatch[1];
       const rawApp = winCtlMatch[2];
@@ -1428,14 +1542,14 @@
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Listening for “sanchalan”', `“${originalRaw}”`, `os_${verb}_${appKey || 'window'}`);
       return;
     }
-    if (/^(?:dark mode|enable dark mode|switch to dark mode)$/i.test(lower)) {
+    if (/^(?:dark mode|night mode|enable dark mode|switch to dark mode|turn dark)$/i.test(lower)) {
       applyTheme('dark');
       state.voiceState = 'idle';
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Dark Mode enabled', `“${originalRaw}”`, 'theme_dark');
       setLastResult('Switched to Dark Mode.');
       return;
     }
-    if (/^(?:light mode|enable light mode|switch to light mode)$/i.test(lower)) {
+    if (/^(?:light mode|day mode|enable light mode|switch to light mode|turn light)$/i.test(lower)) {
       applyTheme('light');
       state.voiceState = 'idle';
       setVoiceUI('OS Active', 'pill-idle', 'live', 'Light Mode enabled', `“${originalRaw}”`, 'theme_light');
@@ -1490,8 +1604,8 @@
       return;
     }
 
-    // --- Dictation Start (works in Notepad OR Chrome composer) ---
-    if (/^(?:start dictation|start typing|start voice typing)$/i.test(lower)) {
+    // --- Dictation Start (tolerant synonyms) ---
+    if (/^(?:start dictation|begin dictation|start typing|begin typing|start voice typing|voice typing|start writing|dictate|type for me)$/i.test(lower)) {
       state.voiceState = 'dictating';
       completeTask('start-dict');
       setVoiceUI('Dictating', 'pill-dictating', 'dictating', 'Dictating... (Say “stop dictation”)', `“${originalRaw}”`, 'start_dictation');
@@ -1532,8 +1646,8 @@
       return;
     }
 
-    // --- WhatsApp Web ---
-    if (/^(?:open whatsapp|open whatsapp web|launch whatsapp|go to whatsapp|open my whatsapp)$/i.test(lower)) {
+    // --- WhatsApp Web (tolerant ASR variants) ---
+    if (/^(?:open|launch|go to)?\s*(?:whatsapp|whats app|what'?s up|whatsapp web|my whatsapp)$/i.test(lower)) {
       openApp('chrome');
       const existing = state.tabs.find((t) => t.domain === 'web.whatsapp.com');
       if (existing) {
@@ -1576,8 +1690,8 @@
       return;
     }
 
-    // --- Chrome Tab Switching ---
-    if (/^next tab$/i.test(lower)) {
+    // --- Chrome Tab Switching (tolerant ASR variants: tab/time/tap/top) ---
+    if (/^(?:next tab|next time|next tap|right tab)$/i.test(lower)) {
       openApp('chrome');
       const idx = state.tabs.findIndex((t) => t.id === state.activeTabId);
       const next = state.tabs[(idx + 1) % state.tabs.length];
@@ -1589,7 +1703,7 @@
       return;
     }
 
-    if (/^(?:previous tab|prev tab)$/i.test(lower)) {
+    if (/^(?:previous tab|prev tab|last tab|left tab|previous time|previous tap)$/i.test(lower)) {
       openApp('chrome');
       const idx = state.tabs.findIndex((t) => t.id === state.activeTabId);
       const prev = state.tabs[(idx - 1 + state.tabs.length) % state.tabs.length];
@@ -1601,7 +1715,7 @@
       return;
     }
 
-    const switchMatch = cmd.match(/^(?:switch\s+(?:to\s+)?(?:tab|time)|go\s+to\s+(?:tab|time)|change\s+(?:tab|time))\s+(.+)$/i);
+    const switchMatch = cmd.match(/^(?:switch\s+(?:to\s+)?(?:tab|time|tap|top|page)|go\s+to\s+(?:tab|time|tap|top|page)|change\s+(?:tab|time|tap|top|page))\s+(.+)$/i);
     if (switchMatch) {
       openApp('chrome');
       const target = switchMatch[1].trim();
@@ -1985,7 +2099,7 @@
     dom.headCalTarget.style.top = pt.top;
     dom.headCalTarget.style.left = pt.left;
     dom.headCalLabel.textContent = pt.label;
-    dom.headCalInstruction.innerHTML = `Point ${state.headCalStep + 1} of 5: Look at <strong>${pt.label}</strong> and click the ring (or press <kbd>SPACE</kbd>).`;
+    dom.headCalInstruction.innerHTML = `Point ${state.headCalStep + 1} of 5: Look at <strong>${pt.label}</strong> and hold your gaze on the glowing ring (hands-free dwell).`;
     dom.headCalDots.innerHTML = '';
     HEAD_CAL_POINTS.forEach((_, idx) => {
       const dot = document.createElement('span');
@@ -2080,9 +2194,11 @@
 
       if (result.isFinal) {
         processVoiceUtterance(transcript);
-      } else if (!state.osActive && OS_WAKE_BEGIN_REGEX.test(transcript)) {
-        // Instant wake on interim match for snappy responsiveness!
-        wakeOSSanchalan(`“${transcript}”`);
+      } else if (!state.osActive) {
+        const w = parseWakePrefix(transcript);
+        if ((w.hasWake && OS_WAKE_INTENT_REGEX.test(w.rest)) || /^(?:let'?s\s+begin|let\s+us\s+begin)$/i.test(transcript)) {
+          wakeOSSanchalan(`“${transcript}”`);
+        }
       }
     };
 
@@ -2102,6 +2218,143 @@
 
     state.realRecognition = rec;
     try { rec.start(); } catch (err) { setLastResult(`Could not start mic: ${err.message}`, false); }
+  }
+
+  // =========================================================================
+  // 16B. Gaze On-Screen Keyboard (OSK) & Smart Action Wheel (Low-Mobility)
+  // =========================================================================
+  const OSK_ROWS = [
+    ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', '⌫'],
+    ['Shift', 'z', 'x', 'c', 'v', 'b', 'n', 'm', '.', '?'],
+    ['Clear', 'Space', ',', '↵']
+  ];
+
+  function renderOsk() {
+    if (!dom.oskKeys) return;
+    dom.oskKeys.innerHTML = '';
+    OSK_ROWS.forEach((row) => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'osk-row';
+      row.forEach((key) => {
+        const btn = document.createElement('button');
+        const isLetter = key.length === 1 && /[a-z]/.test(key);
+        const label = isLetter && state.oskShift ? key.toUpperCase() : key;
+        btn.className = 'osk-key gaze-target'
+          + (key === 'Space' ? ' space' : (key.length > 1 || key === '⌫' || key === '↵' ? ' wide' : ''))
+          + (key === 'Shift' && state.oskShift ? ' active-shift' : '');
+        btn.textContent = label;
+        btn.addEventListener('click', () => handleOskKey(key));
+        rowEl.appendChild(btn);
+      });
+      dom.oskKeys.appendChild(rowEl);
+    });
+  }
+
+  function getOskTargetInput() {
+    const active = getActiveEditable();
+    if (active) return active;
+    if (state.focusedApp === 'chrome' && !dom.winChrome.classList.contains('hidden')) {
+      return dom.demoComposer;
+    }
+    if (dom.winNotepad.classList.contains('hidden')) {
+      openApp('notepad');
+    }
+    return dom.notepadArea;
+  }
+
+  function typeOskText(str) {
+    const el = getOskTargetInput();
+    el.focus();
+    const s = el.selectionStart ?? el.value.length;
+    const e = el.selectionEnd ?? el.value.length;
+    el.value = el.value.slice(0, s) + str + el.value.slice(e);
+    el.selectionStart = el.selectionEnd = s + str.length;
+  }
+
+  function handleOskKey(key) {
+    if (key === 'Shift') {
+      state.oskShift = !state.oskShift;
+      renderOsk();
+      return;
+    }
+    if (key === 'Space') { typeOskText(' '); return; }
+    if (key === '↵') { typeOskText('\n'); return; }
+    if (key === 'Clear') {
+      const el = getOskTargetInput();
+      el.value = '';
+      el.focus();
+      showHUD('Cleared text field', 'idle', 1400);
+      return;
+    }
+    if (key === '⌫') {
+      const el = getOskTargetInput();
+      el.focus();
+      const s = el.selectionStart ?? el.value.length;
+      const e = el.selectionEnd ?? el.value.length;
+      if (s !== e) {
+        el.value = el.value.slice(0, s) + el.value.slice(e);
+        el.selectionStart = el.selectionEnd = s;
+      } else if (s > 0) {
+        el.value = el.value.slice(0, s - 1) + el.value.slice(s);
+        el.selectionStart = el.selectionEnd = s - 1;
+      }
+      return;
+    }
+    const ch = state.oskShift ? key.toUpperCase() : key;
+    typeOskText(ch);
+    if (state.oskShift) {
+      state.oskShift = false;
+      renderOsk();
+    }
+  }
+
+  function setOskVisible(visible) {
+    if (visible && !state.osActive) wakeOSSanchalan('On-Screen Keyboard');
+    state.oskVisible = visible;
+    dom.oskPanel.classList.toggle('hidden', !visible);
+    dom.spOskToggle.checked = visible;
+    dom.btnTaskOsk.classList.toggle('open', visible);
+    if (visible) {
+      renderOsk();
+      showHUD('Gaze On-Screen Keyboard active — dwell on any key to type', 'idle', 2400);
+    }
+  }
+
+  function setWheelVisible(visible) {
+    if (visible && !state.osActive) wakeOSSanchalan('Smart Action Wheel');
+    state.wheelVisible = visible;
+    dom.smartWheel.classList.toggle('hidden', !visible);
+    dom.spWheelToggle.checked = visible;
+    dom.btnTaskWheel.classList.toggle('open', visible);
+    if (visible) {
+      showHUD('Smart Action Wheel active — small head turns reach every task', 'idle', 2400);
+    }
+  }
+
+  function handleWheelAction(action) {
+    if (action === 'chrome') { openApp('chrome'); showHUD('Wheel → Chrome', 'idle', 1500); }
+    else if (action === 'explorer') { openApp('explorer', { folder: 'documents' }); showHUD('Wheel → Folders', 'idle', 1500); }
+    else if (action === 'notepad') { openApp('notepad'); dom.notepadArea.focus(); showHUD('Wheel → Notepad', 'idle', 1500); }
+    else if (action === 'keyboard') { setOskVisible(!state.oskVisible); }
+    else if (action === 'desktop') { showDesktop(); }
+    else if (action === 'arm') { armVoiceCommands('Smart Action Wheel'); }
+    else if (action === 'dictate') {
+      if (state.voiceState === 'dictating') processVoiceUtterance('stop dictation');
+      else {
+        const target = getOskTargetInput();
+        target.focus();
+        processVoiceUtterance('sanchalan start dictation');
+      }
+    } else if (action === 'scroll-down') {
+      openApp('chrome');
+      dom.viewportContent.scrollBy({ top: 180, behavior: 'smooth' });
+      showHUD('Wheel → Scrolled Down', 'idle', 1200);
+    } else if (action === 'scroll-up') {
+      openApp('chrome');
+      dom.viewportContent.scrollBy({ top: -180, behavior: 'smooth' });
+      showHUD('Wheel → Scrolled Up', 'idle', 1200);
+    }
   }
 
   // =========================================================================
@@ -2251,16 +2504,20 @@
       dom.mouthCalOverlay.classList.add('hidden');
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.altKey && e.key.toLowerCase() === 'h') { e.preventDefault(); startHeadCalibration(); }
-      else if (e.altKey && e.key.toLowerCase() === 'm') { e.preventDefault(); startMouthCalibration(); }
-      else if (e.code === 'Space' && !dom.headCalOverlay.classList.contains('hidden')) { e.preventDefault(); advanceHeadCalibration(); }
-      else if (e.key === 'Escape') {
-        dom.aiTooltip.classList.add('hidden');
-        dom.headCalOverlay.classList.add('hidden');
-        dom.mouthCalOverlay.classList.add('hidden');
-        if (state.selectionMode) cancelGazeSelection('Selection cancelled (Esc).');
-      }
+    // On-Screen Keyboard & Smart Action Wheel Controls
+    dom.btnCloseOsk.addEventListener('click', () => setOskVisible(false));
+    dom.btnTaskOsk.addEventListener('click', () => setOskVisible(!state.oskVisible));
+    dom.spOskToggle.addEventListener('change', (e) => setOskVisible(e.target.checked));
+    dom.oskPanel.addEventListener('click', (e) => {
+      const wordBtn = e.target.closest('[data-osk-word]');
+      if (wordBtn) typeOskText(wordBtn.getAttribute('data-osk-word'));
+    });
+
+    dom.btnTaskWheel.addEventListener('click', () => setWheelVisible(!state.wheelVisible));
+    dom.spWheelToggle.addEventListener('change', (e) => setWheelVisible(e.target.checked));
+    dom.smartWheel.addEventListener('click', (e) => {
+      const wb = e.target.closest('[data-wheel-action]');
+      if (wb) handleWheelAction(wb.getAttribute('data-wheel-action'));
     });
 
     // Side Panel controls
@@ -2329,6 +2586,7 @@
   applyTheme(state.theme);
   renderTabs();
   renderExplorerFolder('documents');
+  renderOsk();
   renderTourUI();
   bindEvents();
   updateClock();

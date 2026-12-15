@@ -196,6 +196,23 @@
       <rect x="5" y="11" width="14" height="10" rx="2.5" fill="url(#grad-emerald)"/>
       <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
     </symbol>
+
+    <!-- On-Screen Keyboard -->
+    <symbol id="ic-keyboard" viewBox="0 0 24 24">
+      <rect x="2.5" y="5" width="19" height="14" rx="3" fill="url(#grad-brand)" opacity="0.2" stroke="#2563EB" stroke-width="1.8"/>
+      <rect x="5.5" y="8.5" width="2.5" height="2.2" rx="0.6" fill="#2563EB"/>
+      <rect x="9.2" y="8.5" width="2.5" height="2.2" rx="0.6" fill="#2563EB"/>
+      <rect x="12.9" y="8.5" width="2.5" height="2.2" rx="0.6" fill="#2563EB"/>
+      <rect x="16.4" y="8.5" width="2.2" height="2.2" rx="0.6" fill="#7C3AED"/>
+      <rect x="7" y="13.5" width="10" height="2.2" rx="1" fill="url(#grad-cyan)"/>
+    </symbol>
+
+    <!-- Smart Action Wheel -->
+    <symbol id="ic-wheel" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="url(#grad-brand)" opacity="0.16" stroke="url(#grad-brand)" stroke-width="1.8"/>
+      <circle cx="12" cy="12" r="3.2" fill="url(#grad-cyan)"/>
+      <path d="M12 2.5v6.3M12 15.2v6.3M2.5 12h6.3M15.2 12h6.3" stroke="#2563EB" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
   </svg>
 
   <!-- Top Tour Guide Header -->
@@ -366,10 +383,10 @@
                     <svg class="ic sm"><use href="#ic-target"/></svg> Dwell or Mouth-Click Me
                   </button>
                   <button class="gaze-target btn-demo secondary" data-demo-action="open-cal">
-                    <svg class="ic sm"><use href="#ic-target"/></svg> 5-Point Calibration (Alt+H)
+                    <svg class="ic sm"><use href="#ic-target"/></svg> 5-Point Head Calibration
                   </button>
                   <button class="gaze-target btn-demo secondary" data-demo-action="open-mouth-cal">
-                    <svg class="ic sm"><use href="#ic-mouth"/></svg> Mouth Calibration (Alt+M)
+                    <svg class="ic sm"><use href="#ic-mouth"/></svg> Mouth Calibration
                   </button>
                 </div>
                 <p class="action-toast-inline" id="hero-action-feedback"></p>
@@ -499,7 +516,7 @@
             <div class="tooltip-header">
               <span class="tooltip-badge" id="tooltip-badge">Gemini Nano • Summarizer API</span>
               <span class="tooltip-cache hidden" id="tooltip-cache">Cached</span>
-              <button class="tooltip-close" id="tooltip-close" title="Close (Esc)">×</button>
+              <button class="tooltip-close gaze-target" id="tooltip-close" title="Close Summary">×</button>
             </div>
             <h4 id="tooltip-title">Article Title</h4>
             <div id="tooltip-body" class="tooltip-body"></div>
@@ -657,46 +674,48 @@
             </g>
             <!-- Static shoulders silhouette -->
             <path d="M44,124 C48,104 64,97 90,97 C116,97 132,104 136,124 Z" fill="#13223A" stroke="rgba(56,189,248,0.28)" stroke-width="0.9"/>
-            <!-- Sculpted anatomical human head group transformed by yaw/pitch -->
+            <!-- Sculpted anatomical human head anchored on neck (turns naturally, doesn't slide away) -->
             <g id="avatar-head" transform="translate(90, 58)">
-              <!-- Neck -->
+              <!-- Neck (anchored) -->
               <path d="M-11,28 L-13,44 L13,44 L11,28 Z" fill="#132642"/>
-              <!-- Ears -->
-              <path d="M-27,-4 C-31,-4 -32,6 -27,10" fill="#162B4A" stroke="#38BDF8" stroke-width="0.9" opacity="0.8"/>
-              <path d="M27,-4 C31,-4 32,6 27,10" fill="#162B4A" stroke="#38BDF8" stroke-width="0.9" opacity="0.8"/>
-              <!-- Sculpted jawline, cheekbones, temples & crown -->
+              <!-- Ears (shift subtly opposite to yaw for realistic 3D head turn) -->
+              <path id="ear-left" d="M-27,-4 C-31,-4 -32,6 -27,10" fill="#162B4A" stroke="#38BDF8" stroke-width="0.9" opacity="0.8"/>
+              <path id="ear-right" d="M27,-4 C31,-4 32,6 27,10" fill="#162B4A" stroke="#38BDF8" stroke-width="0.9" opacity="0.8"/>
+              <!-- Sculpted head contour -->
               <path d="M0,-36 C16,-36 27,-26 27,-10 C27,2 25,11 20,20 C14,29 7,35 0,36 C-7,35 -14,29 -20,20 C-25,11 -27,2 -27,-10 C-27,-26 -16,-36 0,-36 Z" fill="url(#skinShade)" stroke="url(#meshGlow)" stroke-width="1.2"/>
               <!-- Hairline / stylized crown contour -->
               <path d="M-26,-12 C-24,-28 -14,-36 0,-36 C14,-36 24,-28 26,-12 C21,-20 13,-24 0,-24 C-13,-24 -21,-20 -26,-12 Z" fill="#1E293B" stroke="rgba(129,140,248,0.55)" stroke-width="0.8"/>
-              <!-- 468-point style biometric facial landmark mesh -->
-              <g fill="none" stroke="rgba(56,189,248,0.34)" stroke-width="0.65">
-                <path d="M0,-24 L-15,-17 L-24,-6 L-20,10 L-10,25 L0,35 L10,25 L20,10 L24,-6 L15,-17 Z"/>
-                <path d="M0,-24 L0,35"/>
-                <path d="M-24,-6 L-12,-6 L0,-9 L12,-6 L24,-6"/>
-                <path d="M-20,10 L-9,5 L0,9 L9,5 L20,10"/>
-                <path d="M-15,-17 L-12,-6 L-9,5 L-10,25"/>
-                <path d="M15,-17 L12,-6 L9,5 L10,25"/>
-                <path d="M-12,-6 L0,4 L12,-6"/>
-              </g>
-              <!-- Eyebrows -->
-              <path d="M-19,-11 Q-12,-14.5 -5,-11.5" fill="none" stroke="#93C5FD" stroke-width="1.6" stroke-linecap="round"/>
-              <path d="M5,-11.5 Q12,-14.5 19,-11" fill="none" stroke="#93C5FD" stroke-width="1.6" stroke-linecap="round"/>
-              <!-- Almond Eyes + Tracking Pupils -->
-              <path d="M-18,-5 Q-12,-9.5 -6,-5 Q-12,-1 -18,-5 Z" fill="#0B1120" stroke="#38BDF8" stroke-width="0.9"/>
-              <path d="M6,-5 Q12,-9.5 18,-5 Q12,-1 6,-5 Z" fill="#0B1120" stroke="#38BDF8" stroke-width="0.9"/>
-              <circle id="pupil-left" cx="-12" cy="-5" r="2.2" fill="#38BDF8"/>
-              <circle id="pupil-right" cx="12" cy="-5" r="2.2" fill="#38BDF8"/>
-              <!-- Nose bridge & tip landmark -->
-              <path d="M0,-8 L-2.5,5 Q0,7.5 2.5,5" fill="none" stroke="#60A5FA" stroke-width="1" stroke-linecap="round"/>
-              <circle cx="0" cy="4.5" r="1.4" fill="#38BDF8"/>
-              <!-- Animated Mouth (Lips contour + opening cavity) -->
-              <ellipse id="avatar-mouth" cx="0" cy="18" rx="9" ry="1.8" fill="#0F172A" stroke="#38BDF8" stroke-width="1.1"/>
-              <!-- Glowing landmark anchor dots -->
-              <g fill="#38BDF8">
-                <circle cx="-24" cy="-6" r="1"/><circle cx="24" cy="-6" r="1"/>
-                <circle cx="-15" cy="-17" r="1"/><circle cx="15" cy="-17" r="1"/>
-                <circle cx="-10" cy="25" r="1"/><circle cx="10" cy="25" r="1"/>
-                <circle cx="0" cy="35" r="1.2"/>
+              <!-- Inner facial features group: turns in 3D perspective inside the head contour -->
+              <g id="avatar-face-features" transform="translate(0, 0)">
+                <!-- 468-point style biometric facial landmark mesh -->
+                <g fill="none" stroke="rgba(56,189,248,0.34)" stroke-width="0.65">
+                  <path d="M0,-24 L-15,-17 L-24,-6 L-20,10 L-10,25 L0,34 L10,25 L20,10 L24,-6 L15,-17 Z"/>
+                  <path d="M0,-24 L0,34"/>
+                  <path d="M-24,-6 L-12,-6 L0,-9 L12,-6 L24,-6"/>
+                  <path d="M-20,10 L-9,5 L0,9 L9,5 L20,10"/>
+                  <path d="M-15,-17 L-12,-6 L-9,5 L-10,25"/>
+                  <path d="M15,-17 L12,-6 L9,5 L10,25"/>
+                  <path d="M-12,-6 L0,4 L12,-6"/>
+                </g>
+                <!-- Eyebrows -->
+                <path d="M-19,-11 Q-12,-14.5 -5,-11.5" fill="none" stroke="#93C5FD" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M5,-11.5 Q12,-14.5 19,-11" fill="none" stroke="#93C5FD" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Almond Eyes + Tracking Pupils -->
+                <path d="M-18,-5 Q-12,-9.5 -6,-5 Q-12,-1 -18,-5 Z" fill="#0B1120" stroke="#38BDF8" stroke-width="0.9"/>
+                <path d="M6,-5 Q12,-9.5 18,-5 Q12,-1 6,-5 Z" fill="#0B1120" stroke="#38BDF8" stroke-width="0.9"/>
+                <circle id="pupil-left" cx="-12" cy="-5" r="2.2" fill="#38BDF8"/>
+                <circle id="pupil-right" cx="12" cy="-5" r="2.2" fill="#38BDF8"/>
+                <!-- Nose bridge & tip landmark -->
+                <path d="M0,-8 L-2.5,5 Q0,7.5 2.5,5" fill="none" stroke="#60A5FA" stroke-width="1" stroke-linecap="round"/>
+                <circle cx="0" cy="4.5" r="1.4" fill="#38BDF8"/>
+                <!-- Animated Mouth -->
+                <ellipse id="avatar-mouth" cx="0" cy="18" rx="9" ry="1.8" fill="#0F172A" stroke="#38BDF8" stroke-width="1.1"/>
+                <!-- Glowing landmark anchor dots -->
+                <g fill="#38BDF8">
+                  <circle cx="-15" cy="-17" r="1"/><circle cx="15" cy="-17" r="1"/>
+                  <circle cx="-10" cy="25" r="1"/><circle cx="10" cy="25" r="1"/>
+                  <circle cx="0" cy="34" r="1.2"/>
+                </g>
               </g>
               <!-- CV Tracking Reticle Brackets -->
               <g stroke="#38BDF8" stroke-width="1.3" fill="none" opacity="0.85">
@@ -720,30 +739,80 @@
         </div>
       </div>
 
-      <!-- 5-Point Head Calibration Overlay -->
+      <!-- 5-Point Head Calibration Overlay (100% Hands-Free via Gaze Dwell) -->
       <div class="cal-overlay hidden" id="head-cal-overlay">
         <div class="cal-card">
-          <h3><svg class="ic"><use href="#ic-target"/></svg> 5-Point Head Calibration</h3>
-          <p id="head-cal-instruction">Look at the glowing target and click it (or press <kbd>SPACE</kbd>) to sample your head range.</p>
+          <h3><svg class="ic"><use href="#ic-target"/></svg> 5-Point Hands-Free Calibration</h3>
+          <p id="head-cal-instruction">Look at the glowing target and hold your gaze on it for 1 second to sample hands-free.</p>
           <div class="cal-progress-dots" id="head-cal-dots"></div>
-          <button id="btn-cancel-head-cal" class="btn-tour ghost small">Cancel (Esc)</button>
+          <button id="btn-cancel-head-cal" class="btn-tour ghost small gaze-target">Cancel Calibration</button>
         </div>
-        <button class="cal-target" id="head-cal-target" aria-label="Calibration Target">
+        <button class="cal-target gaze-target" id="head-cal-target" aria-label="Calibration Target">
           <span class="cal-label" id="head-cal-label">CENTER</span>
         </button>
       </div>
 
-      <!-- Mouth Calibration Overlay -->
+      <!-- Mouth Calibration Overlay (Hands-Free Dwell) -->
       <div class="cal-overlay hidden" id="mouth-cal-overlay">
         <div class="cal-card">
-          <h3><svg class="ic"><use href="#ic-mouth"/></svg> Mouth Click Calibration</h3>
-          <p id="mouth-cal-instruction">Step 1: Keep your mouth relaxed &amp; closed, then click "Sample Closed".</p>
+          <h3><svg class="ic"><use href="#ic-mouth"/></svg> Hands-Free Mouth Calibration</h3>
+          <p id="mouth-cal-instruction">Step 1: Keep your mouth relaxed &amp; closed, then dwell on “Sample Closed Mouth”.</p>
           <div class="mouth-cal-meter"><div class="mouth-cal-fill" id="mouth-cal-fill"></div></div>
           <div class="cal-btn-row">
-            <button id="btn-sample-mouth" class="btn-tour primary">Sample Closed Mouth</button>
-            <button id="btn-cancel-mouth-cal" class="btn-tour ghost">Cancel</button>
+            <button id="btn-sample-mouth" class="btn-tour primary gaze-target">Sample Closed Mouth</button>
+            <button id="btn-cancel-mouth-cal" class="btn-tour ghost gaze-target">Cancel</button>
           </div>
         </div>
+      </div>
+
+      <!-- Gaze & Eye-Tracking On-Screen Keyboard (OSK) -->
+      <div class="osk-panel hidden" id="osk-panel" role="region" aria-label="Hands-Free On-Screen Keyboard">
+        <div class="osk-header">
+          <span class="osk-title"><svg class="ic sm"><use href="#ic-keyboard"/></svg> Gaze On-Screen Keyboard</span>
+          <div class="osk-predictions" id="osk-predictions">
+            <button class="osk-word gaze-target" data-osk-word="Hello ">Hello</button>
+            <button class="osk-word gaze-target" data-osk-word="Thank you ">Thank you</button>
+            <button class="osk-word gaze-target" data-osk-word="Please ">Please</button>
+            <button class="osk-word gaze-target" data-osk-word="Help ">Help</button>
+            <button class="osk-word gaze-target" data-osk-word="Yes ">Yes</button>
+          </div>
+          <button class="osk-close gaze-target" id="btn-close-osk" title="Hide Keyboard">×</button>
+        </div>
+        <div class="osk-keys" id="osk-keys"></div>
+      </div>
+
+      <!-- Smart Action Wheel (For Restricted Head Movement) -->
+      <div class="smart-wheel hidden" id="smart-wheel" role="region" aria-label="Smart Action Wheel for Restricted Head Movement">
+        <div class="wheel-ring">
+          <button class="wheel-btn pos-n gaze-target" data-wheel-action="chrome" title="Open Chrome">
+            <svg class="ic sm"><use href="#ic-chrome"/></svg><span>Chrome</span>
+          </button>
+          <button class="wheel-btn pos-ne gaze-target" data-wheel-action="explorer" title="Open Folders">
+            <svg class="ic sm"><use href="#ic-folder-blue"/></svg><span>Folders</span>
+          </button>
+          <button class="wheel-btn pos-e gaze-target" data-wheel-action="keyboard" title="Toggle On-Screen Keyboard">
+            <svg class="ic sm"><use href="#ic-keyboard"/></svg><span>Keyboard</span>
+          </button>
+          <button class="wheel-btn pos-se gaze-target" data-wheel-action="scroll-down" title="Scroll Down">
+            <span>↓</span><span>Scroll Dn</span>
+          </button>
+          <button class="wheel-btn pos-s gaze-target" data-wheel-action="dictate" title="Toggle Dictation">
+            <svg class="ic sm"><use href="#ic-pen"/></svg><span>Dictate</span>
+          </button>
+          <button class="wheel-btn pos-sw gaze-target" data-wheel-action="scroll-up" title="Scroll Up">
+            <span>↑</span><span>Scroll Up</span>
+          </button>
+          <button class="wheel-btn pos-w gaze-target" data-wheel-action="notepad" title="Open Notepad">
+            <svg class="ic sm"><use href="#ic-notepad"/></svg><span>Notepad</span>
+          </button>
+          <button class="wheel-btn pos-nw gaze-target" data-wheel-action="arm" title="Arm Voice Command">
+            <svg class="ic sm"><use href="#ic-mic"/></svg><span>Voice</span>
+          </button>
+          <button class="wheel-center gaze-target" data-wheel-action="desktop" title="Show Desktop">
+            <svg class="ic sm"><use href="#ic-windows"/></svg><span>Desktop</span>
+          </button>
+        </div>
+        <div class="wheel-caption">Smart Action Wheel • Minimal Head Movement</div>
       </div>
 
       <!-- Windows 11-Inspired Bottom Taskbar -->
@@ -770,6 +839,14 @@
           <button class="taskbar-app gaze-target" data-task-app="settings" title="OS Settings">
             <svg class="ic md"><use href="#ic-settings"/></svg>
             <span>Settings</span>
+          </button>
+          <button class="taskbar-app gaze-target" id="btn-task-osk" title="Toggle Gaze On-Screen Keyboard">
+            <svg class="ic md"><use href="#ic-keyboard"/></svg>
+            <span>Keyboard</span>
+          </button>
+          <button class="taskbar-app gaze-target" id="btn-task-wheel" title="Toggle Smart Action Wheel">
+            <svg class="ic md"><use href="#ic-wheel"/></svg>
+            <span>Action Wheel</span>
           </button>
         </div>
 
@@ -809,6 +886,18 @@
           <button id="sp-wake-btn" class="sp-btn primary small">Wake OS Mode</button>
           <button id="sp-sleep-btn" class="sp-btn secondary small">Sleep</button>
         </div>
+        <div class="sp-assist-toggles">
+          <label class="sp-toggle">
+            <input type="checkbox" id="sp-wheel-toggle">
+            <span class="sp-slider"></span>
+            <span>Smart Action Wheel (Low-Mobility)</span>
+          </label>
+          <label class="sp-toggle">
+            <input type="checkbox" id="sp-osk-toggle">
+            <span class="sp-slider"></span>
+            <span>On-Screen Gaze Keyboard</span>
+          </label>
+        </div>
       </div>
 
       <!-- Head Tracking Card -->
@@ -823,7 +912,7 @@
           <span class="status-dot" id="sp-gaze-dot"></span>
           <span id="sp-gaze-status">Waiting for OS Wake Key</span>
         </div>
-        <button id="sp-calibrate-btn" class="sp-btn secondary">Calibrate Head Position (Alt+H)</button>
+        <button id="sp-calibrate-btn" class="sp-btn secondary">Calibrate Head Position</button>
         <div class="sp-field">
           <label for="sp-dwell-slider">Dwell Time: <strong id="sp-dwell-val">600</strong>ms</label>
           <input type="range" id="sp-dwell-slider" min="300" max="1200" step="50" value="600">
@@ -847,7 +936,7 @@
           <span class="status-dot ready" id="sp-mouth-dot"></span>
           <span id="sp-mouth-status">Calibrated</span>
         </div>
-        <button id="sp-cal-mouth-btn" class="sp-btn secondary">Calibrate Mouth Click (Alt+M)</button>
+        <button id="sp-cal-mouth-btn" class="sp-btn secondary">Calibrate Mouth Click</button>
       </div>
 
       <!-- Voice Interaction Card -->

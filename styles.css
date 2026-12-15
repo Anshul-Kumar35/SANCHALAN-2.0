@@ -1627,3 +1627,220 @@ body {
   .os-desktop { min-height: 640px; }
   .tour-header { flex-wrap: wrap; }
 }
+
+/* ==========================================================================
+   Assistive Toggles, Gaze On-Screen Keyboard (OSK) & Smart Action Wheel
+   ========================================================================== */
+
+.sp-assist-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+/* Gaze On-Screen Keyboard */
+.osk-panel {
+  position: absolute;
+  left: 220px;
+  right: 16px;
+  bottom: 56px;
+  z-index: 44;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow-lg);
+  color: #F8FAFC;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.osk-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.osk-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #93C5FD;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 4px;
+}
+
+.osk-predictions {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.osk-word {
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  background: rgba(37, 99, 235, 0.22);
+  color: #E0F2FE;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.osk-word:hover, .osk-word.gaze-snapped {
+  background: var(--primary);
+  border-color: #93C5FD;
+  color: #FFFFFF;
+}
+
+.osk-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #E2E8F0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.osk-close:hover, .osk-close.gaze-snapped {
+  background: #EF4444;
+  color: #FFFFFF;
+}
+
+.osk-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.osk-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.osk-key {
+  flex: 1;
+  max-width: 48px;
+  height: 36px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.9);
+  color: #F8FAFC;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.osk-key.wide { flex: 1.7; max-width: 84px; font-size: 11px; background: rgba(51, 65, 85, 0.95); }
+.osk-key.space { flex: 3.6; max-width: 200px; font-size: 11px; }
+
+.osk-key:hover, .osk-key.gaze-snapped {
+  background: var(--brand-grad);
+  border-color: #7DD3FC;
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+.osk-key.active-shift {
+  background: #F59E0B;
+  color: #0F172A;
+  border-color: #FDE68A;
+}
+
+/* Radial Smart Action Wheel (For Restricted Head Movement) */
+.smart-wheel {
+  position: absolute;
+  top: 46%;
+  left: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.wheel-ring {
+  position: relative;
+  width: 266px;
+  height: 266px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.94) 68%, rgba(37, 99, 235, 0.35) 100%);
+  border: 2px solid rgba(96, 165, 250, 0.55);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.55), 0 0 32px rgba(59, 130, 246, 0.28);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.wheel-btn, .wheel-center {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.92);
+  color: #F8FAFC;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  transform: translate(-50%, -50%);
+}
+
+.wheel-btn { width: 58px; height: 58px; }
+.wheel-center {
+  width: 68px;
+  height: 68px;
+  top: 50%;
+  left: 50%;
+  background: var(--brand-grad);
+  border-color: #93C5FD;
+  font-size: 10px;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.5);
+}
+
+.wheel-btn:hover, .wheel-btn.gaze-snapped,
+.wheel-center:hover, .wheel-center.gaze-snapped {
+  background: var(--brand-grad);
+  border-color: #7DD3FC;
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
+  z-index: 3;
+}
+
+/* 8 radial positions at radius ~94px around center (50%, 50%) */
+.pos-n  { top: 14.5%; left: 50%; }
+.pos-ne { top: 25%;   left: 75%; }
+.pos-e  { top: 50%;   left: 85.5%; }
+.pos-se { top: 75%;   left: 75%; }
+.pos-s  { top: 85.5%; left: 50%; }
+.pos-sw { top: 75%;   left: 25%; }
+.pos-w  { top: 50%;   left: 14.5%; }
+.pos-nw { top: 25%;   left: 25%; }
+
+.wheel-caption {
+  background: rgba(15, 23, 42, 0.9);
+  color: #93C5FD;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
