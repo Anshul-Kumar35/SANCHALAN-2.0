@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SANCHALAN — Interactive Virtual Tour &amp; Simulation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Top Tour Guide Header -->
+  <header class="tour-header">
+    <div class="tour-brand">
+      <div class="brand-badge" aria-hidden="true">🥜</div>
+      <div>
+        <h1>SANCHALAN <span class="brand-sub">Virtual Tour &amp; Interactive Sandbox</span></h1>
+        <p class="brand-tagline">Hands-free browsing with head tracking, voice commands &amp; Chrome Built-in AI (100% on-device)</p>
+      </div>
+    </div>
+
+    <nav class="tour-stepper" id="tour-stepper" aria-label="Tour Chapters">
+      <!-- Populated by app.js -->
+    </nav>
+
+    <div class="tour-controls">
+      <button id="btn-prev-step" class="btn-tour ghost" title="Previous Chapter">← Back</button>
+      <button id="btn-auto-demo" class="btn-tour accent" title="Run interactive demonstration for current chapter">▶ Demo Step</button>
+      <button id="btn-next-step" class="btn-tour primary" title="Next Chapter">Next →</button>
+    </div>
+  </header>
+
+  <!-- Guided Tour Callout Banner -->
+  <section class="tour-callout" id="tour-callout" aria-live="polite">
+    <div class="callout-left">
+      <span class="callout-badge" id="callout-step-num">Step 1 of 7</span>
+      <div>
+        <h2 id="callout-title">Welcome to SANCHALAN</h2>
+        <p id="callout-desc">Move your mouse inside the virtual browser to steer the simulated head-tracking cursor, or click "Demo Step" to watch it in action.</p>
+      </div>
+    </div>
+    <div class="callout-tasks" id="callout-tasks">
+      <!-- Interactive checklist chips populated by app.js -->
+    </div>
+  </section>
+
+  <!-- Main Workspace: Virtual Chrome Browser + Live SANCHALAN Side Panel -->
+  <main class="workspace">
+    <!-- LEFT: Simulated Chrome Browser Window -->
+    <section class="virtual-browser" id="virtual-browser">
+      <!-- Chrome Tab Strip -->
+      <div class="chrome-tabs-bar">
+        <div class="window-dots" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="tabs-list" id="tabs-list" role="tablist">
+          <!-- Rendered by app.js -->
+        </div>
+        <button class="new-tab-btn" id="btn-new-tab" title="New Tab">+</button>
+      </div>
+
+      <!-- Chrome Address Bar -->
+      <div class="chrome-toolbar">
+        <div class="nav-buttons">
+          <button class="tool-btn" id="btn-nav-back" title="Go Back (Left Gaze Zone or 'go back')">←</button>
+          <button class="tool-btn" id="btn-nav-forward" title="Go Forward (Right Gaze Zone or 'go forward')">→</button>
+          <button class="tool-btn" id="btn-nav-reload" title="Reload Tab ('reload tab')">↻</button>
+        </div>
+        <div class="address-bar">
+          <span class="lock-icon">🔒</span>
+          <span id="address-url">https://sanchalan.demo/accessibility-guide</span>
+          <span class="privacy-chip">100% On-Device</span>
+        </div>
+        <div class="ext-toolbar">
+          <span class="ext-icon active" title="SANCHALAN Extension Active">🥜</span>
+        </div>
+      </div>
+
+      <!-- Virtual Viewport Container -->
+      <div class="viewport-wrapper" id="viewport-wrapper">
+        <!-- Edge Navigation Zones (Gaze Overlay) -->
+        <div class="edge-zone zone-top" id="zone-top"><span>⬆ Auto-Scroll Up Zone (180px)</span></div>
+        <div class="edge-zone zone-bottom" id="zone-bottom"><span>⬇ Auto-Scroll Down Zone (180px)</span></div>
+        <div class="edge-zone zone-left" id="zone-left"><span>⬅ Back</span></div>
+        <div class="edge-zone zone-right" id="zone-right"><span>Forward ➡</span></div>
+
+        <!-- Scrollable Simulated Webpage Content -->
+        <div class="viewport-content" id="viewport-content">
+          <!-- Dynamic Tab Page Container -->
+          <div id="tab-page-view">
+            <!-- Hero Section -->
+            <article class="demo-hero">
+              <span class="pill-tag">Interactive Accessibility Sandbox</span>
+              <h2>Experience Hands-Free Web Browsing</h2>
+              <p>
+                Everything inside this window responds to SANCHALAN's virtual <strong>Head Tracking</strong>,
+                <strong>Dwell &amp; Mouth Clicks</strong>, <strong>Chrome Built-in AI Summaries</strong>,
+                <strong>Deterministic Voice Commands</strong>, and <strong>Gaze Text Selection</strong>.
+              </p>
+              <div class="hero-actions">
+                <button class="demo-clickable btn-demo primary" data-demo-action="ping-button">
+                  🎯 Dwell or Mouth-Click Me
+                </button>
+                <button class="demo-clickable btn-demo secondary" data-demo-action="open-cal">
+                  🧭 Run 5-Point Calibration (Alt+H)
+                </button>
+                <button class="demo-clickable btn-demo secondary" data-demo-action="open-mouth-cal">
+                  👄 Calibrate Mouth Click (Alt+M)
+                </button>
+              </div>
+              <p class="action-toast-inline" id="hero-action-feedback"></p>
+            </article>
+
+            <!-- Section 1: AI Link Previews (Web Article + YouTube Video) -->
+            <section class="demo-card" id="section-ai-previews">
+              <div class="section-head">
+                <h3>🤖 Chrome Built-in AI Link Previews (Hover / Dwell 600ms)</h3>
+                <span class="badge-mini">Gemini Nano • Streaming</span>
+              </div>
+              <p class="section-sub">
+                Hold the virtual head cursor over any link below for the configured dwell time to trigger an on-device streaming summary. Hover a second time to see the 30-minute instant cache hit.
+              </p>
+              <div class="preview-grid">
+                <a href="#article-wcag" class="preview-link demo-clickable" data-summary-id="wcag">
+                  <div class="preview-icon">📄</div>
+                  <div class="preview-body">
+                    <span class="preview-type">Web Article • Readability.js + Summarizer API</span>
+                    <strong>How On-Device AI Democratizes Assistive Web Technology</strong>
+                    <span class="preview-url">accessibility.web.dev/on-device-ai-assistive-tech</span>
+                  </div>
+                </a>
+
+                <a href="#youtube-demo" class="preview-link youtube-card demo-clickable" data-summary-id="youtube">
+                  <div class="preview-icon yt-thumb">
+                    <span class="play-tri">▶</span>
+                    <span class="cc-badge">CC</span>
+                  </div>
+                  <div class="preview-body">
+                    <span class="preview-type">YouTube Video • XHR Caption Intercept + Prompt API</span>
+                    <strong>Building Zero-Cost Eye &amp; Head Tracking in Chrome Extensions</strong>
+                    <span class="preview-url">youtube.com/watch?v=sanchalan2026 • 142 captions</span>
+                  </div>
+                </a>
+
+                <a href="#article-one-euro" class="preview-link demo-clickable" data-summary-id="oneeuro">
+                  <div class="preview-icon">📐</div>
+                  <div class="preview-body">
+                    <span class="preview-type">Research Paper • Summarizer API</span>
+                    <strong>1€ Filter: Eliminating Cursor Jitter Without Lag in Head Tracking</strong>
+                    <span class="preview-url">cristal.univ-lille.fr/one-euro-filter</span>
+                  </div>
+                </a>
+              </div>
+            </section>
+
+            <!-- Section 2: Gaze-Based Two-Point Copy & Cut -->
+            <section class="demo-card" id="section-gaze-selection">
+              <div class="section-head">
+                <h3>📍 Gaze-Based Text Selection (Two-Point Copy &amp; Cut)</h3>
+                <span class="badge-mini">15s Window • Safe Cut Guard</span>
+              </div>
+              <p class="section-sub">
+                Point the gaze cursor at the start of any text, say/trigger <code>"Sanchalan, start copy"</code>, move gaze to the end, and trigger <code>"Sanchalan, end copy"</code>. Backward movement is normalized automatically, and static text below can never be cut.
+              </p>
+              <div class="selectable-article" id="static-article-box">
+                <p id="selectable-paragraph">
+                  For millions of people with ALS, cerebral palsy, spinal cord injuries, or severe repetitive strain injury, traditional mouse and keyboard input creates daily barriers. SANCHALAN replaces $10,000+ specialized hardware with a standard webcam, 468-point facial landmark tracking, deterministic voice navigation, and private on-device Gemini Nano summarization.
+                </p>
+              </div>
+              <div class="quick-gaze-actions">
+                <button class="mini-cmd-btn" data-sim-voice="sanchalan start copy">🎙️ "Sanchalan, start copy"</button>
+                <button class="mini-cmd-btn" data-sim-voice="sanchalan end copy">🎙️ "Sanchalan, end copy"</button>
+                <button class="mini-cmd-btn" data-sim-voice="sanchalan start cut">🎙️ "Sanchalan, start cut"</button>
+                <button class="mini-cmd-btn" data-sim-voice="sanchalan end cut">🎙️ "Sanchalan, end cut"</button>
+                <button class="mini-cmd-btn" data-sim-voice="sanchalan confirm cut">✅ "Confirm cut"</button>
+                <button class="mini-cmd-btn" data-sim-voice="sanchalan cancel selection">✖ "Cancel selection"</button>
+              </div>
+            </section>
+
+            <!-- Section 3: Voice Typing (Dictation) & Editable Cut Target -->
+            <section class="demo-card" id="section-dictation">
+              <div class="section-head">
+                <h3>✍️ Voice Typing (Dictation) &amp; Editable Clipboard</h3>
+                <span class="badge-mini">Spoken Punctuation • Wake-Free Stop</span>
+              </div>
+              <p class="section-sub">
+                Focus the text box below and trigger <code>"Sanchalan, start dictation"</code>. Spoken punctuation like <em>"period"</em>, <em>"comma"</em>, <em>"question mark"</em>, and <em>"new line"</em> is formatted deterministically. Say <code>"stop dictation"</code> anytime without the wake word.
+              </p>
+              <textarea id="demo-composer" class="demo-composer" rows="4" placeholder="Focus here to dictate hands-free or test Cut / Paste...">SANCHALAN lets you edit and dictate text completely hands-free. Try selecting part of this editable sentence using gaze Start Cut and End Cut!</textarea>
+              <div class="composer-toolbar">
+                <button class="mini-cmd-btn" data-sim-voice="sanchalan start dictation">🎙️ Start Dictation</button>
+                <button class="mini-cmd-btn" data-dictate-sample="Hands free web browsing comma powered by on device AI period new line Ready for everyone question mark">💬 Speak Sample Sentence</button>
+                <button class="mini-cmd-btn" data-sim-voice="stop dictation">🛑 "Stop dictation"</button>
+                <button class="mini-cmd-btn" data-sim-voice="sanchalan paste">📋 "Sanchalan, paste"</button>
+                <button class="mini-cmd-btn" data-sim-voice="sanchalan select all">✨ "Select all"</button>
+              </div>
+            </section>
+
+            <!-- Extra scrollable content so auto-scroll zones are easy to feel -->
+            <section class="demo-card architecture-card">
+              <div class="section-head">
+                <h3>⚙️ Under the Hood: Real-Time Pipeline Telemetry</h3>
+                <span class="badge-mini">Live Simulation</span>
+              </div>
+              <div class="pipeline-flow">
+                <div class="pipe-node" id="pipe-cam">
+                  <span class="pipe-icon">📷</span>
+                  <strong>Webcam + Human.js</strong>
+                  <small>468 facial landmarks</small>
+                </div>
+                <span class="pipe-arrow">→</span>
+                <div class="pipe-node" id="pipe-filter">
+                  <span class="pipe-icon">📉</span>
+                  <strong>One-Euro Filter</strong>
+                  <small id="telemetry-filter">fc=0.4 β=0.0025</small>
+                </div>
+                <span class="pipe-arrow">→</span>
+                <div class="pipe-node" id="pipe-dwell">
+                  <span class="pipe-icon">🎯</span>
+                  <strong>Dwell / Snap / Zones</strong>
+                  <small id="telemetry-dwell">Snap 45px • 600ms</small>
+                </div>
+                <span class="pipe-arrow">→</span>
+                <div class="pipe-node" id="pipe-ai">
+                  <span class="pipe-icon">🤖</span>
+                  <strong>Gemini Nano / MV3</strong>
+                  <small id="telemetry-ai">Ready (On-Device)</small>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Floating AI Summary Tooltip (inside viewport) -->
+        <div class="ai-tooltip hidden" id="ai-tooltip" role="dialog" aria-label="AI Link Summary">
+          <div class="tooltip-header">
+            <span class="tooltip-badge" id="tooltip-badge">🤖 Gemini Nano • Summarizer API</span>
+            <span class="tooltip-cache hidden" id="tooltip-cache">⚡ Cached</span>
+            <button class="tooltip-close" id="tooltip-close" title="Close (Esc)">×</button>
+          </div>
+          <h4 id="tooltip-title">Article Title</h4>
+          <div id="tooltip-body" class="tooltip-body"></div>
+          <div class="tooltip-footer">
+            <span id="tooltip-meta">100% On-Device • 0 bytes sent to cloud</span>
+          </div>
+        </div>
+
+        <!-- Gaze Selection Markers & Countdown Banner -->
+        <div class="gaze-marker start-marker hidden" id="gaze-start-marker">📍 Start</div>
+        <div class="gaze-marker end-marker hidden" id="gaze-end-marker">👁️ End</div>
+        <div class="selection-banner hidden" id="selection-banner">
+          <span id="selection-banner-text">Copy selection started — look at the end text and say "Sanchalan, end copy"</span>
+          <span class="selection-timer" id="selection-timer">15s</span>
+        </div>
+
+        <!-- Floating In-Page Voice HUD (bottom-right of viewport) -->
+        <div class="inpage-hud hidden" id="inpage-hud">
+          <span class="hud-dot" id="hud-dot"></span>
+          <span id="hud-text">Listening for command... (5s)</span>
+        </div>
+
+        <!-- Virtual Gaze Cursor + Magnetic Dwell Progress Ring -->
+        <div class="gaze-cursor" id="gaze-cursor" aria-hidden="true">
+          <svg class="dwell-svg" viewBox="0 0 48 48">
+            <circle class="dwell-track" cx="24" cy="24" r="20"></circle>
+            <circle class="dwell-progress" id="dwell-progress" cx="24" cy="24" r="20"></circle>
+          </svg>
+          <div class="cursor-core"></div>
+        </div>
+
+        <!-- Virtual Webcam / Head Pose Simulator Dock (bottom-left of viewport) -->
+        <div class="webcam-dock" id="webcam-dock">
+          <div class="webcam-header">
+            <span>📷 Virtual Webcam (Human.js)</span>
+            <span class="fps-badge" id="fps-badge">30 FPS</span>
+          </div>
+          <div class="webcam-stage">
+            <svg id="head-avatar-svg" viewBox="0 0 160 120" class="head-avatar-svg" aria-label="Simulated Head Tracking Face">
+              <defs>
+                <radialGradient id="faceGrad" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#f7dfd0"/>
+                  <stop offset="100%" stop-color="#dfb89e"/>
+                </radialGradient>
+              </defs>
+              <!-- Grid background -->
+              <rect width="160" height="120" fill="#141820" rx="6"/>
+              <line x1="80" y1="0" x2="80" y2="120" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="60" x2="160" y2="60" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+              <!-- Face group transformed by pitch/yaw -->
+              <g id="avatar-head" transform="translate(80, 62)">
+                <ellipse cx="0" cy="0" rx="30" ry="38" fill="url(#faceGrad)" stroke="#52C41A" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <!-- Landmark mesh lines -->
+                <path d="M-22,-10 L0,-24 L22,-10 L16,18 L0,28 L-16,18 Z" fill="none" stroke="rgba(82,196,26,0.45)" stroke-width="0.8"/>
+                <!-- Eyes -->
+                <circle cx="-11" cy="-8" r="3.2" fill="#1e293b"/>
+                <circle cx="11" cy="-8" r="3.2" fill="#1e293b"/>
+                <circle id="pupil-left" cx="-11" cy="-8" r="1.2" fill="#38bdf8"/>
+                <circle id="pupil-right" cx="11" cy="-8" r="1.2" fill="#38bdf8"/>
+                <!-- Nose landmark -->
+                <circle cx="0" cy="3" r="1.8" fill="#52C41A"/>
+                <!-- Mouth (animated open/closed) -->
+                <ellipse id="avatar-mouth" cx="0" cy="17" rx="9" ry="2.2" fill="#7f1d1d" stroke="#52C41A" stroke-width="0.9"/>
+              </g>
+            </svg>
+            <div class="webcam-telemetry">
+              <span>Yaw: <strong id="tel-yaw">0.0°</strong></span>
+              <span>Pitch: <strong id="tel-pitch">0.0°</strong></span>
+            </div>
+          </div>
+          <div class="webcam-actions">
+            <button id="btn-mouth-action" class="mouth-sim-btn" title="Tap to Mouth-Click, or Hold 900ms to Arm Voice Commands">
+              👄 Tap: Click | Hold 0.9s: Arm Voice
+            </button>
+            <div class="mouth-hold-bar"><div class="mouth-hold-fill" id="mouth-hold-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- 5-Point Head Calibration Overlay -->
+        <div class="cal-overlay hidden" id="head-cal-overlay">
+          <div class="cal-card">
+            <h3>🎯 5-Point Head Calibration</h3>
+            <p id="head-cal-instruction">Look at the glowing target and click it (or press <kbd>SPACE</kbd>) to sample your head range.</p>
+            <div class="cal-progress-dots" id="head-cal-dots"></div>
+            <button id="btn-cancel-head-cal" class="btn-tour ghost small">Cancel (Esc)</button>
+          </div>
+          <button class="cal-target" id="head-cal-target" aria-label="Calibration Target">
+            <span class="cal-ring"></span>
+            <span class="cal-label" id="head-cal-label">CENTER</span>
+          </button>
+        </div>
+
+        <!-- Mouth Calibration Overlay -->
+        <div class="cal-overlay hidden" id="mouth-cal-overlay">
+          <div class="cal-card">
+            <h3>👄 Mouth Click Calibration</h3>
+            <p id="mouth-cal-instruction">Step 1: Keep your mouth relaxed &amp; closed, then click "Sample Closed".</p>
+            <div class="mouth-cal-meter">
+              <div class="mouth-cal-fill" id="mouth-cal-fill"></div>
+            </div>
+            <div class="cal-btn-row">
+              <button id="btn-sample-mouth" class="btn-tour primary">Sample Closed Mouth</button>
+              <button id="btn-cancel-mouth-cal" class="btn-tour ghost">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Live SANCHALAN Side Panel (Faithful to sidepanel.html) -->
+    <aside class="sidepanel" id="sidepanel" aria-label="SANCHALAN Side Panel">
+      <div class="sp-header">
+        <span class="sp-logo">🥜</span>
+        <div>
+          <h2>SANCHALAN</h2>
+          <span class="sp-sub">Extension Side Panel</span>
+        </div>
+      </div>
+
+      <!-- Head Tracking Card -->
+      <div class="sp-card" id="sp-gaze-card">
+        <h3>🎯 Head Tracking</h3>
+        <label class="sp-toggle">
+          <input type="checkbox" id="sp-gaze-enabled" checked>
+          <span class="sp-slider"></span>
+          <span>Enable Head Tracking</span>
+        </label>
+        <div class="sp-status">
+          <span class="status-dot live" id="sp-gaze-dot"></span>
+          <span id="sp-gaze-status">Active &amp; tracking (One-Euro filtered)</span>
+        </div>
+        <button id="sp-calibrate-btn" class="sp-btn secondary">Calibrate Head Position (Alt+H)</button>
+        <div class="sp-field">
+          <label for="sp-dwell-slider">Dwell Time: <strong id="sp-dwell-val">600</strong>ms</label>
+          <input type="range" id="sp-dwell-slider" min="300" max="1200" step="50" value="600">
+        </div>
+      </div>
+
+      <!-- Mouth Click Card -->
+      <div class="sp-card" id="sp-mouth-card">
+        <h3>👄 Mouth Click &amp; Gesture Arming</h3>
+        <label class="sp-toggle">
+          <input type="checkbox" id="sp-mouth-enabled" checked>
+          <span class="sp-slider"></span>
+          <span>Enable Mouth Click (800ms cooldown)</span>
+        </label>
+        <label class="sp-toggle">
+          <input type="checkbox" id="sp-gesture-arm-enabled" checked>
+          <span class="sp-slider"></span>
+          <span>Hold Mouth 900ms to Arm Voice</span>
+        </label>
+        <div class="sp-status">
+          <span class="status-dot ready" id="sp-mouth-dot"></span>
+          <span id="sp-mouth-status">Calibrated ✓</span>
+        </div>
+        <button id="sp-cal-mouth-btn" class="sp-btn secondary">Calibrate Mouth Click (Alt+M)</button>
+      </div>
+
+      <!-- Voice Interaction Card -->
+      <div class="sp-card" id="sp-voice-card">
+        <h3>🎙️ Voice Input (MV3 Offscreen)</h3>
+        <div class="sp-status">
+          <span class="status-dot live" id="sp-voice-dot"></span>
+          <span id="sp-voice-status-text">Listening for "sanchalan"</span>
+          <span class="state-pill pill-idle" id="sp-voice-pill">Idle</span>
+        </div>
+
+        <!-- Live Diagnostics -->
+        <div class="sp-diag">
+          <div class="diag-row"><span>Heard:</span> <strong id="sp-heard">None</strong></div>
+          <div class="diag-row"><span>Interpreted:</span> <strong id="sp-interpreted">None</strong></div>
+        </div>
+
+        <!-- Simulated Speech Input + Optional Real Mic -->
+        <form id="voice-sim-form" class="voice-sim-form">
+          <input type="text" id="voice-sim-input" placeholder='Type a spoken phrase, e.g. "sanchalan next tab"' autocomplete="off">
+          <button type="submit" class="sp-btn primary small">Speak</button>
+        </form>
+
+        <div class="voice-quick-chips">
+          <button type="button" class="chip-btn" data-sim-voice="sanchalan next tab">Next tab</button>
+          <button type="button" class="chip-btn" data-sim-voice="switch time YouTube">Switch time YouTube</button>
+          <button type="button" class="chip-btn" data-sim-voice="sanchalan switch to tab github">Switch tab GitHub</button>
+          <button type="button" class="chip-btn" data-sim-voice="sanchalan open whatsapp">Open WhatsApp</button>
+          <button type="button" class="chip-btn" data-sim-voice="sanchalan search for accessible web design">Search web</button>
+          <button type="button" class="chip-btn" data-sim-voice="sanchalan close current tab">Close tab</button>
+          <button type="button" class="chip-btn" data-sim-voice="confirm close">Confirm close</button>
+        </div>
+
+        <div class="sp-btn-row">
+          <button id="sp-arm-btn" class="sp-btn secondary small">Arm Command (5s)</button>
+          <button id="sp-real-mic-btn" class="sp-btn secondary small" title="Use your real browser microphone via Web Speech API">🎤 Live Mic</button>
+        </div>
+
+        <!-- Ambiguous Tab Candidates Card -->
+        <div class="sp-candidates hidden" id="sp-candidates-card">
+          <div class="cand-title">Multiple Tabs Matched — Click or say "choose 1" / "choose 2":</div>
+          <ul id="sp-candidates-list"></ul>
+        </div>
+
+        <!-- Latest Transcript & Last Result -->
+        <div class="sp-activity">
+          <div class="act-label">Last Command &amp; Result</div>
+          <div class="act-box" id="sp-last-result">Idle — try clicking any voice chip above!</div>
+        </div>
+
+        <div class="sp-activity">
+          <div class="act-header">
+            <span class="act-label">Clipboard / Saved Transcript</span>
+            <button id="sp-copy-btn" class="tiny-btn">📋 Copy</button>
+          </div>
+          <div class="act-box" id="sp-clipboard-box">Empty</div>
+        </div>
+
+        <div class="sp-field">
+          <label for="sp-search-provider">Web Search Provider</label>
+          <select id="sp-search-provider">
+            <option value="google" selected>Google (Default)</option>
+            <option value="bing">Bing</option>
+            <option value="duckduckgo">DuckDuckGo</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- AI Summarization Card -->
+      <div class="sp-card" id="sp-ai-card">
+        <h3>🤖 AI Summarization</h3>
+        <div class="sp-field">
+          <label for="sp-display-mode">Display Location</label>
+          <select id="sp-display-mode">
+            <option value="tooltip" selected>Tooltip Only</option>
+            <option value="panel">Side Panel Only</option>
+            <option value="both">Both Tooltip &amp; Panel</option>
+          </select>
+        </div>
+        <div id="sp-summary-output" class="sp-summary-box hidden">
+          <h4 id="sp-summary-title"></h4>
+          <div id="sp-summary-body"></div>
+        </div>
+      </div>
+
+      <div class="sp-privacy">
+        🔒 <strong>Privacy by Design:</strong> Camera frames stay in Human.js, speech runs in an MV3 offscreen document, and summaries run on-device with Chrome Gemini Nano.
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
